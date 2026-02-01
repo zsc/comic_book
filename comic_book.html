@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comic Book</title>
+  <style>
+    :root {
+      --bg: #f3eee6;
+      --bg-2: #e6edf6;
+      --ink: #1b1a18;
+      --muted: #5a5752;
+      --card: #ffffffc9;
+      --accent: #d2562b;
+      --accent-2: #2c7aa7;
+      --border: #1c1b1a1a;
+      --shadow: 0 12px 30px rgba(0,0,0,0.08);
+      --radius: 18px;
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+      --sans: "Avenir Next", "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(1200px 600px at 10% -10%, var(--bg-2), transparent),
+                  linear-gradient(180deg, var(--bg), #fefcf9);
+      font-family: var(--sans);
+      line-height: 1.65;
+    }
+    header {
+      padding: 52px 18px 18px;
+      text-align: center;
+    }
+    header h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px 80px;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      background: #ffffffc7;
+      border-bottom: 1px solid var(--border);
+    }
+    nav .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      justify-content: center;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      white-space: nowrap;
+    }
+    nav a:hover {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+    }
+    section.chapter {
+      margin: 30px 0 64px;
+      padding: 22px 20px 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    section.chapter h2 {
+      font-family: var(--serif);
+      font-size: clamp(20px, 3.2vw, 30px);
+      margin: 0 0 16px;
+      color: var(--accent);
+    }
+    .strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .page {
+      margin: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+    }
+    .page img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .page figcaption {
+      padding: 8px 12px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px dashed var(--border);
+      background: #fbfaf7;
+      line-height: 1.5;
+    }
+    .page figcaption .cap-sub {
+      display: block;
+      font-size: 11px;
+      color: #7a776f;
+      margin-top: 2px;
+    }
+    .gallery {
+      margin-top: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    figure.thumb {
+      margin: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+    figure.thumb img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    figure.thumb figcaption {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.script {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+    }
+    details.script summary {
+      cursor: pointer;
+      color: var(--accent-2);
+      font-size: 14px;
+      list-style: none;
+    }
+    details.script summary::-webkit-details-marker {
+      display: none;
+    }
+    details.script summary::before {
+      content: "＋";
+      display: inline-block;
+      margin-right: 6px;
+    }
+    details.script[open] summary::before {
+      content: "－";
+    }
+    .md {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .md h1 {
+      display: none;
+    }
+    .md h2, .md h3 {
+      font-family: var(--serif);
+      margin-top: 18px;
+      color: var(--ink);
+    }
+    .md hr {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 18px 0;
+    }
+    .md table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .md th, .md td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .md blockquote {
+      margin: 12px 0;
+      padding: 8px 12px;
+      background: #f4f0ea;
+      border-left: 4px solid var(--accent);
+    }
+    footer {
+      text-align: center;
+      padding: 20px 0 60px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (min-width: 980px) {
+      .md {
+        columns: 2 320px;
+        column-gap: 32px;
+      }
+    }
+    @media (max-width: 720px) {
+      section.chapter { padding: 18px 16px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Comic Book</h1>
+  </header>
+  <nav>
+    <div class="nav-inner">
+      <a href="#chapter1">Chapter 1：一辆车的第一句话</a>
+      <a href="#chapter2">Chapter 2：试驾路线的秘密</a>
+      <a href="#chapter3">Chapter 3：展厅迷路的未来</a>
+      <a href="#chapter4">Chapter 4：雨夜的两次接管</a>
+      <a href="#chapter5">Chapter 5：交付日——机器人当老师</a>
+      <a href="#chapter6">Chapter 6：下一站：城市的移动客厅</a>
+      <a href="#gallery-characters">characters 图片</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section class="chapter" id="chapter1">
+      <h2>Chapter 1：一辆车的第一句话</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter1/scene01_showroom.png" alt="P01：展厅的喧嚣" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01：展厅的喧嚣</span>
+              <span class="cap-sub">老周质疑现车功能，岚岚一时语塞。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene02_yuzu_entrance.png" alt="P02：柚子登场！" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02：柚子登场！</span>
+              <span class="cap-sub">机器人柚子滑过来救场，动作夸张可爱。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene03_yuzu_heart.png" alt="P03：柚子的&quot;故事模式&quot;" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03：柚子的&quot;故事模式&quot;</span>
+              <span class="cap-sub">情绪逐步升温。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene04_cangling_first.png" alt="P04：舱灵第一次&quot;开口&quot;" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P04：舱灵第一次&quot;开口&quot;</span>
+              <span class="cap-sub">舱灵首次开口："你们今天，最在意什么？"</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene05_family_comfort.png" alt="P05：多模态感知" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P05：多模态感知</span>
+              <span class="cap-sub">舱灵感知语音、视线、微表情，真正理解需求。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene06_akai_explains.png" alt="P06：亲子舒缓场景启动" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P06：亲子舒缓场景启动</span>
+              <span class="cap-sub">亲子舒缓模式启动：音乐降噪、座椅微调、遮阳柔风。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene07_tender_moment.png" alt="P07：老周的质疑" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P07：老周的质疑</span>
+              <span class="cap-sub">老周质疑："这不就是高级点的语音助手吗？"</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter1/scene08_booking.png" alt="P08：什么是&quot;共享意图中枢&quot;" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P08：什么是&quot;共享意图中枢&quot;</span>
+              <span class="cap-sub">阿铠解释舱驾一体：驾驶和座舱共享一个"意图中枢"。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 1：一辆车的第一句话</h1>
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>林嘉</strong></td>
+<td>舱驾一体产品经理</td>
+<td>在展厅角落默默观察，记录客户反馈</td>
+</tr>
+<tr>
+<td><strong>阿铠</strong></td>
+<td>算法工程师</td>
+<td>被岚岚临时拉来"救场"，用数据说话</td>
+</tr>
+<tr>
+<td><strong>岚岚</strong></td>
+<td>门店销售冠军</td>
+<td>专业但面对"聪明在哪"一时语塞</td>
+</tr>
+<tr>
+<td><strong>柚子 Y-01</strong></td>
+<td>人形机器人导览员</td>
+<td>肢体夸张可爱，鞠躬像折叠、比心像发射</td>
+</tr>
+<tr>
+<td><strong>舱灵 C-Ling</strong></td>
+<td>车载智能体</td>
+<td>首次"开口"，克制而温暖</td>
+</tr>
+<tr>
+<td><strong>老周</strong></td>
+<td>客户（中年父亲）</td>
+<td>务实派，只关心"安不安全"</td>
+</tr>
+<tr>
+<td><strong>周妈妈</strong></td>
+<td>老周母亲</td>
+<td>容易晕车，紧张时会攥紧扶手</td>
+</tr>
+<tr>
+<td><strong>小宝</strong></td>
+<td>老周儿子（6岁）</td>
+<td>活泼好动，对车里的一切都好奇</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01：展厅的喧嚣</h3>
+<p><strong>P01-1</strong>
+- <strong>场景</strong>：4S店展厅入口，明亮现代
+- <strong>画面</strong>：全景，展厅内人流穿梭，几辆展车闪闪发光。左侧岚岚正被一家三口围住。
+- <strong>台词</strong>：岚岚（微笑）："这款是我们最新的智能座舱车型，配备了大屏、语音、还有..."
+- <strong>氛围</strong>：热闹但略显嘈杂</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：岚岚与老周一家
+- <strong>画面</strong>：中景，小宝正扯着老周的衣角吵闹，周妈妈扶着展车眉头微皱，老周一脸疲惫。
+- <strong>台词</strong>：小宝："爸爸爸爸！这个按钮是干嘛的？我能按吗？" 老周："乖，等会儿..."
+- <strong>氛围</strong>：家庭的真实 chaos</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：老周打断岚岚
+- <strong>画面</strong>：特写，老周眉头紧锁，直视岚岚。
+- <strong>台词</strong>：老周："姑娘，我就问一句——这车到底聪明在哪？别跟我说屏幕多大，我就关心安不安全，我妈晕车怎么办。"
+- <strong>氛围</strong>：突然的严肃，岚岚表情僵住</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：岚岚的"卡壳"时刻
+- <strong>画面</strong>：岚岚的脑内小剧场——各种参数飞舞（"12.3寸屏！8155芯片！L2+辅助驾驶！"），但她张了张嘴，说不出一句"人话"。
+- <strong>台词</strong>：岚岚（内心OS）："完了，我的销售话术库...崩溃了..."
+- <strong>技术点</strong>：暗示传统功能堆叠式介绍的无力</p>
+<hr />
+<h3>P02：柚子登场！</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：展厅另一侧
+- <strong>画面</strong>：一个圆滚滚的白色身影"嗖"地滑过来，柚子登场！它的眼睛是两块柔性屏，正闪烁着友好的蓝光。
+- <strong>台词</strong>：柚子："检测到客户困惑指数上升！柚子Y-01，前来支援~☆"
+- <strong>氛围</strong>：突然出现的活力</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：柚子滑到岚岚身边
+- <strong>画面</strong>：柚子做了一个夸张的90度鞠躬，上半身几乎折叠到与地面平行，右手优雅地指向展车方向。
+- <strong>台词</strong>：柚子："岚岚姐辛苦了！接下来请让柚子为周先生一家服务吧~"
+- <strong>氛围</strong>：机器人特有的"过度礼貌"萌点</p>
+<p><strong>P02-3</strong>
+- <strong>场景</strong>：柚子面对老周一家
+- <strong>画面</strong>：柚子半蹲下来，视线与小宝平齐，双手比出一个大大的爱心（像发射爱心光波的姿势）。
+- <strong>台词</strong>：柚子："小朋友你好呀！还有周奶奶、周先生——柚子知道你们今天最在意什么哦！"
+- <strong>氛围</strong>：亲和力MAX</p>
+<p><strong>P02-4</strong>
+- <strong>场景</strong>：老周一家反应各异
+- <strong>画面</strong>：小宝眼睛发亮，周妈妈略显惊讶，老周将信将疑。
+- <strong>台词</strong>：老周："哦？那你说说看？"
+- <strong>氛围</strong>：悬念建立</p>
+<hr />
+<h3>P03：柚子的"故事模式"</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：柚子开始导览
+- <strong>画面</strong>：柚子像交通锥一样笔直地举起双臂，指向展车，同时脚下投射出动态光效路线图。
+- <strong>台词</strong>：柚子："请跟我来！柚子要告诉你们一个秘密——这辆车，不是'多几个屏'那么简单！"
+- <strong>氛围</strong>：神秘感和仪式感</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：柚子站在展车旁
+- <strong>画面</strong>：柚子双手比划着一个"空间"的概念，身体语言夸张。
+- <strong>台词</strong>：柚子："它其实是一个会理解全家需求的空间。就像...就像你们家的客厅，知道谁想看电视、谁想安静、谁需要开灯~"
+- <strong>技术点</strong>：用"客厅"类比"智能空间"</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：小宝好奇提问
+- <strong>画面</strong>：小宝踮起脚尖，指着车窗。
+- <strong>台词</strong>：小宝："那它知道我想看外面的风景吗？"
+- <strong>氛围</strong>：孩子的纯真问题</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：柚子比心回应
+- <strong>画面</strong>：柚子对小宝做一个"biu~"的爱心手势，眼睛屏幕变成可爱的星星形状。
+- <strong>台词</strong>：柚子："当然知道！而且它会记住哦——小宝喜欢看风景，奶奶怕晕车，爸爸最关心安全！"
+- <strong>氛围</strong>：温暖的互动</p>
+<hr />
+<h3>P04：舱灵第一次"开口"</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：老周一家坐进展车
+- <strong>画面</strong>：车内视角，老周坐驾驶位，周妈妈坐后排左侧，小宝在后排右侧兴奋地东张西望。
+- <strong>台词</strong>：岚岚："请坐好，现在让车自己来'打招呼'。"
+- <strong>氛围</strong>：仪式感前奏</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：中控屏亮起
+- <strong>画面</strong>：屏幕中央浮现出一个简洁的蓝色光环，像呼吸一样轻轻脉动——这是舱灵的"面容"。
+- <strong>台词</strong>：舱灵（温和的合成音）："你们好，我是舱灵。今天由我来了解你们的需求。"
+- <strong>氛围</strong>：克制而专业的初次见面</p>
+<p><strong>P04-3</strong>
+- <strong>场景</strong>：舱灵的问题
+- <strong>画面</strong>：屏幕显示四个淡淡的选项图标（安全、舒适、娱乐、安静），但舱灵并没有让客户选择。
+- <strong>台词</strong>：舱灵："在开始前，我想问一个简单的问题——"
+- <strong>氛围</strong>：停顿，制造期待</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：仪式感时刻
+- <strong>画面</strong>：特写，舱灵的光环微微放大，车内灯光柔和地调暗，仿佛整个世界都在等待答案。
+- <strong>台词</strong>：舱灵："<strong>你们今天，最在意什么？</strong>"
+- <strong>氛围</strong>：本章核心仪式感</p>
+<hr />
+<h3>P05：多模态感知</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：舱灵"观察"中
+- <strong>画面</strong>：分屏展示舱灵的感知——上方显示语音波形（老周说"安全吧"），中间显示视线热力图（小宝盯着窗外），下方显示心率/微表情（周妈妈微微皱眉、手攥着扶手）。
+- <strong>台词</strong>：无（纯画面展示）
+- <strong>技术点</strong>：多模态感知可视化</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：舱灵的"理解"
+- <strong>画面</strong>：屏幕上的光环变成温暖的橙色，像理解了什么一样轻轻点头。
+- <strong>台词</strong>：舱灵："我听到了。周先生在意安全，小宝想看风景，而周奶奶..."
+- <strong>氛围</strong>：被理解的感动</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：舱灵对周妈妈说话
+- <strong>画面</strong>：后排空调口轻轻转向周妈妈，座椅按摩功能悄悄启动。
+- <strong>台词</strong>：舱灵："周奶奶，您是不是有点紧张？没关系，我们慢慢来。"
+- <strong>氛围</strong>：细腻的关怀</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：周妈妈惊讶
+- <strong>画面</strong>：周妈妈睁大眼睛，手慢慢松开扶手。
+- <strong>台词</strong>：周妈妈："哎呀...你怎么知道..."
+- <strong>氛围</strong>：惊喜与信任开始建立</p>
+<hr />
+<h3>P06：亲子舒缓场景启动</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：舱灵宣布场景切换
+- <strong>画面</strong>：屏幕显示"亲子舒缓模式"字样，周围有柔和的动画效果。
+- <strong>台词</strong>：舱灵："根据你们的情况，我准备了一个'亲子舒缓'体验。请感受。"
+- <strong>氛围</strong>：场景切换的仪式感</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：车内环境变化（分格展示）
+- <strong>画面</strong>：四格小图——①音乐音量降低，变成轻柔的纯音乐 ②座椅微微调整，腰部支撑加强 ③右侧车窗遮阳帘缓缓降下 ④空调出风变得柔和
+- <strong>台词</strong>：舱灵："音乐降噪、座椅微调、遮阳、柔风——这些都是为了让周奶奶更舒服。"
+- <strong>技术点</strong>：座舱环境联动</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：大屏模拟路线
+- <strong>画面</strong>：中控屏显示一条平缓的虚拟路线，弯道少、坡度小，旁边标注"平稳度：95%"。
+- <strong>台词</strong>：舱灵："虽然我们现在没动，但我已经规划了一条温柔的路线。如果出发，会避开陡坡和急弯。"
+- <strong>氛围</strong>："没开车也能体验驾驶意图"</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：小宝的反应
+- <strong>画面</strong>：小宝趴在窗边，看着外面，但表情变得安静。
+- <strong>台词</strong>：小宝："奶奶，这个音乐像动画片里的~"
+- <strong>氛围</strong>：孩子也被安抚了</p>
+<hr />
+<h3>P07：老周的质疑</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：老周皱眉
+- <strong>画面</strong>：老周看着中控屏，表情从惊讶变成怀疑。
+- <strong>台词</strong>：老周："等等...这不就是高级点的语音助手吗？我喊一声'打开空调'，它也能做到啊。"
+- <strong>氛围</strong>：质疑的转折点</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：岚岚想解释
+- <strong>画面</strong>：岚岚张嘴，但一时找不到合适的词。
+- <strong>台词</strong>：岚岚："呃，这个其实是..."
+- <strong>氛围</strong>：再次"卡壳"</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：阿铠登场
+- <strong>画面</strong>：展厅角落，一个穿格子衬衫、戴眼镜的年轻人走过来，手里拿着平板。
+- <strong>台词</strong>：阿铠："岚岚，让我来解释吧。数据会说话。"
+- <strong>氛围</strong>：技术宅登场</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：阿铠站在车旁
+- <strong>画面</strong>：阿铠指着中控屏，屏幕上显示出复杂的系统架构图（简化版）。
+- <strong>台词</strong>：阿铠："周先生，您看到的不是'语音助手'，而是'舱驾一体'——驾驶策略和座舱策略，共享同一个'意图中枢'。"
+- <strong>技术点</strong>：核心概念抛出</p>
+<hr />
+<h3>P08：什么是"共享意图中枢"</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：阿铠的解释
+- <strong>画面</strong>：阿铠的平板显示对比图——左边是"传统架构"（座舱系统、驾驶系统两个独立的圆圈），右边是"舱驾一体"（一个统一的圆圈，里面有两个小圆互相连接）。
+- <strong>台词</strong>：阿铠："传统车是'两套脑子'——管屏幕的不懂驾驶，管驾驶的不懂你在车里干嘛。"
+- <strong>氛围</strong>：对比清晰</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：阿铠继续解释
+- <strong>画面</strong>：阿铠指着屏幕上的"意图中枢"核心。
+- <strong>台词</strong>：阿铠："但舱驾一体只有一个'意图中枢'。它知道你要去哪、车里的人什么状态、路上有什么风险——然后统一决策。"
+- <strong>技术点</strong>：统一意图中枢概念</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：模拟演示
+- <strong>画面</strong>：大屏切换到"急刹风险评分"界面，显示前方路况、车辆状态、乘客舒适度三个维度。
+- <strong>台词</strong>：阿铠："比如这个'急刹风险评分'——如果系统判断可能要急刹，它会提前调整座椅支撑、收紧安全带、甚至提醒乘客。"
+- <strong>技术点</strong>：驾驶-座舱联动实例</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：老周若有所思
+- <strong>画面</strong>：老周看着屏幕，表情从怀疑变成思考。
+- <strong>台词</strong>：老周："也就是说...它不是'出了事再反应'，而是'提前就知道要出事'？"
+- <strong>氛围</strong>：理解开始建立</p>
+<hr />
+<h3>P09：舱灵的温柔回应</h3>
+<p><strong>P09-1</strong>
+- <strong>场景</strong>：舱灵接话
+- <strong>画面</strong>：屏幕上的光环变成温暖的淡黄色。
+- <strong>台词</strong>：舱灵："周先生说得对。我不仅'知道'，还会'提前准备'。"
+- <strong>氛围</strong>：智能体的可靠感</p>
+<p><strong>P09-2</strong>
+- <strong>场景</strong>：周妈妈鼓起勇气
+- <strong>画面</strong>：周妈妈犹豫了一下，轻声说。
+- <strong>台词</strong>：周妈妈："那个...我怕晕..."
+- <strong>氛围</strong>：老人的脆弱时刻</p>
+<p><strong>P09-3</strong>
+- <strong>场景</strong>：舱灵的回应（本章高潮）
+- <strong>画面</strong>：特写，舱灵的光环温柔地扩大，车内灯光也随之变得柔和。屏幕显示"已记录：晕车敏感"。
+- <strong>台词</strong>：舱灵："<strong>那我们把路，走得更温柔一点。</strong>"
+- <strong>氛围</strong>：本章情感高潮</p>
+<p><strong>P09-4</strong>
+- <strong>场景</strong>：周妈妈感动
+- <strong>画面</strong>：周妈妈眼眶微红，轻轻点头。
+- <strong>台词</strong>：周妈妈："好...好..."
+- <strong>氛围</strong>：温情满溢</p>
+<hr />
+<h3>P10：老周的决定</h3>
+<p><strong>P10-1</strong>
+- <strong>场景</strong>：老周沉默
+- <strong>画面</strong>：老周看着后视镜里的母亲，沉默了几秒。
+- <strong>台词</strong>：无
+- <strong>氛围</strong>：沉默的力量</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：老周点头
+- <strong>画面</strong>：老周深吸一口气，对岚岚点点头。
+- <strong>台词</strong>：老周："...预约试驾吧。"
+- <strong>氛围</strong>：决定时刻</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：岚岚惊喜
+- <strong>画面</strong>：岚岚眼睛一亮，快速在平板上操作。
+- <strong>台词</strong>：岚岚："好的周先生！我这就为您安排！"
+- <strong>氛围</strong>：销售成功的喜悦</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：柚子在一旁庆祝
+- <strong>画面</strong>：柚子做出一个夸张的"胜利姿势"，双手高举，眼睛屏幕变成庆祝的烟花图案。
+- <strong>台词</strong>：柚子："耶~！柚子又帮助了一个家庭！☆"
+- <strong>氛围</strong>：轻松可爱的结尾</p>
+<hr />
+<h3>P11：林嘉的观察</h3>
+<p><strong>P11-1</strong>
+- <strong>场景</strong>：展厅角落
+- <strong>画面</strong>：林嘉站在远处，手里拿着笔记本，默默记录着刚才的一切。
+- <strong>台词</strong>：林嘉（内心OS）："客户从'功能怀疑'到'体验信任'...关键是那个问题..."
+- <strong>氛围</strong>：产品经理的观察视角</p>
+<p><strong>P11-2</strong>
+- <strong>场景</strong>：林嘉的笔记特写
+- <strong>画面</strong>：笔记本上写着——"你最在意什么？"——被圈了起来，旁边画了个星星。
+- <strong>台词</strong>：林嘉（内心OS）："这个问题，让技术有了温度。"
+- <strong>氛围</strong>：产品经理的洞察</p>
+<p><strong>P11-3</strong>
+- <strong>场景</strong>：阿铠走过来
+- <strong>画面</strong>：阿铠拍拍林嘉的肩膀。
+- <strong>台词</strong>：阿铠："数据不错，客户的情绪曲线很正向。"
+- <strong>氛围</strong>：技术团队的反馈</p>
+<p><strong>P11-4</strong>
+- <strong>场景</strong>：林嘉微笑
+- <strong>画面</strong>：林嘉合上笔记本，看向展厅中央那辆车。
+- <strong>台词</strong>：林嘉："但数据不会告诉我，周奶奶听到那句话时，为什么红了眼眶。"
+- <strong>氛围</strong>：技术与人文的平衡</p>
+<hr />
+<h2>章末彩蛋页：什么是"意图中枢"？</h2>
+<hr />
+<h3>P12：彩蛋页——意图中枢大揭秘</h3>
+<p><strong>P12-1</strong>
+- <strong>场景</strong>：漫画小框——"传统车的烦恼"
+- <strong>画面</strong>：两个卡通小人（座舱小人和驾驶小人）各拿一个对讲机，互相喊话但信号不好。
+- <strong>台词</strong>：座舱小人："喂喂？用户说太冷了！" 驾驶小人："啥？用户要加速？"
+- <strong>技术点</strong>：传统架构的信息孤岛</p>
+<p><strong>P12-2</strong>
+- <strong>场景</strong>：漫画小框——"舱驾一体的解决方案"
+- <strong>画面</strong>：一个大脑形状的"意图中枢"，周围连接着座舱、驾驶、感知等多个模块，像神经网络一样。
+- <strong>台词</strong>：旁白："舱驾一体只有一个'意图中枢'，所有信息都在这里汇总、理解、决策。"
+- <strong>技术点</strong>：统一意图中枢的可视化</p>
+<p><strong>P12-3</strong>
+- <strong>场景</strong>：生活化类比
+- <strong>画面</strong>：一家人围坐在餐桌前，妈妈同时知道"爸爸想喝汤、孩子不爱吃菜、奶奶牙口不好"，然后统一安排菜品。
+- <strong>台词</strong>：旁白："就像家里的'总管'——知道每个人的需求，然后统一安排。"
+- <strong>技术点</strong>：用家庭场景类比</p>
+<p><strong>P12-4</strong>
+- <strong>场景</strong>：Q&amp;A小框
+- <strong>画面</strong>：柚子举着一个"FAQ"牌子。
+- <strong>台词</strong>：柚子："Q：为什么不是'座舱一套、驾驶一套'？A：因为开车的时候，你的'想坐舒服'和'想开安全'是同一个想法呀！"
+- <strong>氛围</strong>：轻松解答核心疑问</p>
+<p><strong>P12-5</strong>
+- <strong>场景</strong>：下章预告
+- <strong>画面</strong>：神秘的代码流和一条蜿蜒的山路。
+- <strong>台词</strong>：旁白："下一章——《山路上的选择题》：当驾驶意图和座舱舒适'打架'时，舱灵会怎么选？"
+- <strong>氛围</strong>：悬念预告</p>
+<hr />
+<h2>本章偏好卡：老周一家的出行偏好</h2>
+<hr />
+<h3>P13：偏好卡可视化</h3>
+<p><strong>P13-1</strong>
+- <strong>场景</strong>：偏好卡整体展示
+- <strong>画面</strong>：一张精美的信息图，标题"老周一家 · 出行偏好档案"。</p>
+<p><strong>P13-2</strong>
+- <strong>场景</strong>：家庭成员偏好（分栏展示）</p>
+<pre><code>┌─────────────────────────────────────────────────┐
+│         老周一家 · 出行偏好档案                  │
+│              （由舱灵记录）                       │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  👨 老周（驾驶员）                               │
+│     ├─ 优先级①：安全 &gt; 一切                     │
+│     ├─ 优先级②：操作简单，别让我分心            │
+│     └─ 关键词：&quot;安不安全&quot;                       │
+│                                                 │
+│  👵 周妈妈（后排乘客）                           │
+│     ├─ 优先级①：不晕车 &gt; 一切                   │
+│     ├─ 优先级②：安静、平稳                      │
+│     └─ 关键词：&quot;我怕晕&quot;                         │
+│                                                 │
+│  👦 小宝（后排乘客）                             │
+│     ├─ 优先级①：好玩、好看                      │
+│     ├─ 优先级②：别让我无聊                      │
+│     └─ 关键词：&quot;这个按钮是干嘛的？&quot;             │
+│                                                 │
+├─────────────────────────────────────────────────┤
+│  🚗 推荐场景模式：亲子舒缓模式                   │
+│     ├─ 音乐：轻柔纯音乐，音量-30%               │
+│     ├─ 座椅：腰部支撑增强，靠背角度+5°          │
+│     ├─ 空调：柔风模式，温度23°C                 │
+│     ├─ 路线：优先平稳道路，避开陡坡急弯         │
+│     └─ 驾驶风格：温柔线控，急刹风险预警开启     │
+│                                                 │
+│  💬 舱灵备注：                                   │
+│     &quot;这一家人，需要一条温柔的路。&quot;               │
+│                                                 │
+└─────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>P13-3</strong>
+- <strong>场景</strong>：柚子的小贴士
+- <strong>画面</strong>：柚子站在偏好卡旁边，举着一个小牌子。
+- <strong>台词</strong>：柚子："每个人的'在意'都不一样，但舱灵都会记住哦！下次上车，不用再说一遍~☆"
+- <strong>氛围</strong>：可爱的功能说明</p>
+<hr />
+<h2>分镜技术说明</h2>
+<h3>画面风格建议</h3>
+<ol>
+<li>
+<p><strong>柚子动作设计</strong>：
+   - 鞠躬：上半身折叠90度，像折叠椅一样
+   - 比心：双手举过头顶，爱心形状夸张放大
+   - 指路：双臂笔直举起，像交通锥一样醒目
+   - 庆祝：双手高举，眼睛屏幕变成烟花/星星图案</p>
+</li>
+<li>
+<p><strong>舱灵视觉设计</strong>：
+   - 基础形态：蓝色光环，呼吸般脉动
+   - 理解状态：橙色/淡黄色，温和扩大
+   - 思考状态：光环轻微旋转
+   - 说话状态：光环随语音节奏波动</p>
+</li>
+<li>
+<p><strong>仪式感时刻</strong>：
+   - "你最在意什么？"：建议跨页大格，舱灵光环占据画面中心，周围渐暗
+   - "走得更温柔一点"：特写舱灵+周妈妈反应，情感浓度最高</p>
+</li>
+<li>
+<p><strong>技术可视化</strong>：
+   - 多模态感知：分屏/分层展示不同感知维度
+   - 意图中枢：大脑/神经网络类比图
+   - 场景联动：流程图式展示各系统联动</p>
+</li>
+</ol>
+<h3>台词风格</h3>
+<ul>
+<li><strong>柚子</strong>：活泼，带"~"和"☆"符号，偶尔用颜文字感</li>
+<li><strong>舱灵</strong>：克制、温暖，不用感叹号，用"请""谢谢"</li>
+<li><strong>阿铠</strong>：数据导向，专业术语+通俗解释</li>
+<li><strong>岚岚</strong>：销售话术但真诚，偶尔"卡壳"增加真实感</li>
+<li><strong>林嘉</strong>：产品经理视角，观察+洞察</li>
+</ul>
+<hr />
+<h2>本章核心信息</h2>
+<ol>
+<li><strong>从功能堆叠到统一体验</strong>：车不是"多了几个功能"，而是"理解你的需求"</li>
+<li><strong>仪式感建立</strong>："你最在意什么？"是舱驾一体体验的起点</li>
+<li><strong>技术温度</strong>：舱灵不是冰冷的AI，而是能说出"走得更温柔一点"的伙伴</li>
+<li><strong>多模态感知</strong>：语音+视线+情绪=真正的理解</li>
+<li><strong>意图中枢</strong>：驾驶和座舱不是两套系统，而是一个统一的"大脑"</li>
+</ol>
+<hr />
+<p><em>本章完</em></p>
+<p><em>下章预告：《山路上的选择题》——当驾驶意图和座舱舒适"打架"时，舱灵会怎么选？</em></p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="chapter2">
+      <h2>Chapter 2：试驾路线的秘密</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter2/scene01_xujie_skeptical.png" alt="P01：门店初见" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01：门店初见</span>
+              <span class="cap-sub">许姐心存戒备进店，岚岚分身乏术。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter2/scene02_test_drive.png" alt="P02：三问仪式" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02：三问仪式</span>
+              <span class="cap-sub">柚子"三问"破冰：怕什么？常去哪？谁最重要？</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter2/scene03_cangling_explains.png" alt="P03：上车准备" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03：上车准备</span>
+              <span class="cap-sub">舱灵告知："今天的试驾没有惊喜，只有理解。"</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter2/scene04_playback_cards.png" alt="P04：数据翻译官（后台视角）" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P04：数据翻译官（后台视角）</span>
+              <span class="cap-sub">后台将"怕急刹"转化为驾驶参数，量身定制。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 2：试驾路线的秘密</h1>
+<blockquote>
+<p><strong>主题</strong>：试驾不是"秀加速"，而是"秀理解"；驾驶与座舱共创一次"可信任体验"。</p>
+</blockquote>
+<hr />
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>林嘉</strong></td>
+<td>产品经理</td>
+<td>在后台监控数据，偶尔吐槽"这届客户不好带"</td>
+</tr>
+<tr>
+<td><strong>阿铠</strong></td>
+<td>算法工程师</td>
+<td>远程调参，口头禅"数据会说话"</td>
+</tr>
+<tr>
+<td><strong>岚岚</strong></td>
+<td>门店销售冠军</td>
+<td>配合柚子打助攻，关键时刻一句话成交</td>
+</tr>
+<tr>
+<td><strong>柚子 Y-01</strong></td>
+<td>4S店人形机器人</td>
+<td>肢体动作夸张可爱，用"三问仪式"破冰</td>
+</tr>
+<tr>
+<td><strong>舱灵 C-Ling</strong></td>
+<td>车载智能体</td>
+<td>克制可靠，把技术翻译成"人话"</td>
+</tr>
+<tr>
+<td><strong>许姐</strong></td>
+<td>目标客户（35岁+）</td>
+<td>表面冷淡、内心谨慎，嘴上"随便看看"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01：门店初见</h3>
+<p><strong>P01-1</strong>
+- <strong>场景</strong>：4S店展厅入口，阳光透过落地窗洒入
+- <strong>画面</strong>：许姐推门而入，表情谨慎，手里攥着车钥匙。远处岚岚正在接待其他客户。
+- <strong>台词</strong>：
+  - 许姐（内心OS）：<em>先说好，我就是随便看看，别跟我推销。</em>
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：许姐的防御姿态，像只竖起刺的刺猬</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：展厅中央，柚子从待机状态"苏醒"
+- <strong>画面</strong>：柚子眼睛亮起蓝光，头部180度转向许姐方向，手臂夸张地摆出"欢迎"姿势（像漫画角色登场）
+- <strong>台词</strong>：
+  - 柚子：「检测到新访客！柚子来为您服务啦～～！」（尾音拉长，带波浪线）
+- <strong>技术点</strong>：人形机器人多模态感知（视觉+声音定位）
+- <strong>氛围</strong>：柚子的热情 vs 许姐的警惕，形成喜剧反差</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：许姐下意识后退半步
+- <strong>画面</strong>：许姐双手交叉抱胸，柚子歪头（狗狗式疑惑），LED表情屏显示"(´･ω･`)?"
+- <strong>台词</strong>：
+  - 许姐：「不用了，我就看看。」
+  - 柚子：「好的～那柚子陪您看看～」
+- <strong>技术点</strong>：情感识别→调整接近策略
+- <strong>氛围</strong>：许姐的拒绝 vs 柚子的"厚脸皮"</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：柚子突然"蹲下"到与许姐平视的高度
+- <strong>画面</strong>：柚子单膝点地，双手托腮，LED屏变成星星眼✨
+- <strong>台词</strong>：
+  - 柚子：「许姐，柚子不推销——柚子只想问您三个问题～」
+  - 许姐（内心OS）：<em>它怎么知道我姓许？</em>（惊讶小表情）
+- <strong>技术点</strong>：会员系统人脸识别+历史数据匹配
+- <strong>氛围</strong>：仪式感开始，许姐的好奇心被撬动</p>
+<hr />
+<h3>P02：三问仪式</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：展厅休息区，柚子与许姐对坐
+- <strong>画面</strong>：柚子不知从哪掏出一个小本本（其实是全息投影板），认真记录的样子
+- <strong>台词</strong>：
+  - 柚子：「第一个问题——」
+  - 柚子：「<strong>开车时，您最怕发生什么？</strong>」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：仪式感拉满，像心理咨询开场</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：许姐愣了一下，回忆涌现
+- <strong>画面</strong>：许姐脑海中闪回画面：前车突然变道，她急踩刹车，后排的孩子猛地前倾
+- <strong>台词</strong>：
+  - 许姐：「……怕突然刹车，孩子撞到头。」
+  - 柚子（LED屏变成理解脸）：「收到～安全第一！」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：许姐的防御开始松动</p>
+<p><strong>P02-3</strong>
+- <strong>场景</strong>：柚子在本本上画了个小爱心
+- <strong>画面</strong>：柚子继续提问，手势像在数星星
+- <strong>台词</strong>：
+  - 柚子：「第二个问题——」
+  - 柚子：「<strong>您最常开车去哪里？</strong>」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：轻松的对话节奏</p>
+<p><strong>P02-4</strong>
+- <strong>场景</strong>：许姐表情柔和了一些
+- <strong>画面</strong>：许姐脑海中浮现：幼儿园门口、周末的公园、父母家的小区
+- <strong>台词</strong>：
+  - 许姐：「幼儿园、我爸妈家……都是些熟悉的地方。」
+  - 柚子：「熟悉的路，也要有安心的陪伴～」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：许姐开始"入戏"</p>
+<p><strong>P02-5</strong>
+- <strong>场景</strong>：柚子站起来，双手比了个大大的心
+- <strong>画面</strong>：柚子LED屏变成闪闪发光的爱心，背景有花瓣特效（心理层面的浪漫化）
+- <strong>台词</strong>：
+  - 柚子：「最后一个问题——」
+  - 柚子：「<strong>在您车里，谁最重要？</strong>」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：仪式感高潮</p>
+<p><strong>P02-6</strong>
+- <strong>场景</strong>：许姐低头看手机屏保——女儿的照片
+- <strong>画面</strong>：许姐嘴角微微上扬，眼神温柔
+- <strong>台词</strong>：
+  - 许姐（轻声）：「……我女儿。」
+  - 柚子（跳起来转圈）：「完美！柚子已经为您准备好专属试驾路线啦～」
+- <strong>技术点</strong>：三问数据→生成个性化试驾方案
+- <strong>氛围</strong>：仪式感完成，许姐被"俘获"</p>
+<hr />
+<h3>P03：上车准备</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：试驾车旁，柚子为许姐拉开车门
+- <strong>画面</strong>：柚子行了一个夸张的"骑士礼"，单手指向车内
+- <strong>台词</strong>：
+  - 柚子：「请进～您的专属座驾已就绪！」
+  - 许姐（内心OS）：<em>这机器人戏真多……</em>（但嘴角在笑）
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：仪式感延续</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：车内，中控屏亮起
+- <strong>画面</strong>：舱灵的抽象界面浮现——一个简洁的蓝色光环，像呼吸灯一样明暗闪烁
+- <strong>台词</strong>：
+  - 舱灵：「您好，我是舱灵。」
+  - 舱灵：「柚子已经把您的偏好告诉我了。」
+- <strong>技术点</strong>：门店机器人↔车载智能体数据同步
+- <strong>氛围</strong>：舱灵的克制与柚子的热情形成对比</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：许姐系安全带，表情略显紧张
+- <strong>画面</strong>：许姐的手指在方向盘上轻轻敲击，舱灵的光环变成温和的橙色
+- <strong>台词</strong>：
+  - 舱灵：「许姐，您放心。」
+  - 舱灵：「今天的试驾没有"惊喜"，只有"理解"。」
+- <strong>技术点</strong>：情绪识别→调整交互语气
+- <strong>氛围</strong>：许姐的紧张被安抚</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：岚岚从车外探头进来
+- <strong>画面</strong>：岚岚递过来一杯温水，笑容亲切
+- <strong>台词</strong>：
+  - 岚岚：「许姐，有任何不舒服随时跟我说。」
+  - 岚岚：「今天的主角是您，不是车。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：销售的人文关怀补充</p>
+<hr />
+<h3>P04：数据翻译官（后台视角）</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：后台监控室，林嘉和阿铠盯着屏幕
+- <strong>画面</strong>：大屏显示许姐的"三问数据"被转换成技术参数
+- <strong>台词</strong>：
+  - 林嘉：「许姐最怕突然刹车，加速度变化阈值调到多少？」
+  - 阿铠：「0.15g，比默认值低30%。」
+- <strong>技术点</strong>：用户偏好→驾驶策略参数映射
+- <strong>氛围</strong>：技术人员的"幕后工作"</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：阿铠手指在键盘上飞舞
+- <strong>画面</strong>：代码界面一闪而过，参数实时下发到车辆
+- <strong>台词</strong>：
+  - 阿铠：「还有，提前提示距离延长到150米。」
+  - 阿铠：「数据会说话——许姐要的是"被预告的安全"。」
+- <strong>技术点</strong>：端到端偏好学习
+- <strong>氛围</strong>：阿铠的"数据信仰"</p>
+<p><strong>P04-3</strong>
+- <strong>场景</strong>：林嘉看着许姐车辆的实时位置
+- <strong>画面</strong>：地图上试驾路线被高亮，沿途风险点被标注
+- <strong>台词</strong>：
+  - 林嘉：「前方500米有拥堵，正好测试插队预判。」
+  - 阿铠：「舱灵已经准备好了"解释模式"。」
+- <strong>技术点</strong>：路线风险评估+座舱提示策略
+- <strong>氛围</strong>：一切尽在掌握</p>
+<hr />
+<h3>P05：驶入城市</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：车辆驶出4S店，进入城市主干道
+- <strong>画面</strong>：窗外景色流动，许姐双手轻握方向盘（辅助驾驶已开启）
+- <strong>台词</strong>：
+  - 舱灵：「当前路况良好，保持巡航。」
+  - 许姐：「……比我想象的稳。」
+- <strong>技术点</strong>：L2+辅助驾驶平顺启动
+- <strong>氛围</strong>：许姐的第一印象不错</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：前方车辆突然减速
+- <strong>画面</strong>：舱灵界面弹出柔和提示，不是红色警报，而是淡蓝色的"前瞻指示"
+- <strong>台词</strong>：
+  - 舱灵：「前方车辆减速，我将提前轻踩刹车。」
+  - 舱灵：「您不会感受到明显顿挫。」
+- <strong>技术点</strong>：预测性制动+意图预告
+- <strong>氛围</strong>："被预告的安全"开始生效</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：车辆平稳减速，许姐表情放松
+- <strong>画面</strong>：许姐的后视镜里，女儿安全座椅上的玩偶静静坐着（暗示孩子也在她心里）
+- <strong>台词</strong>：
+  - 许姐（内心OS）：<em>真的……没有突然感。</em>
+- <strong>技术点</strong>：加速度曲线优化
+- <strong>氛围</strong>：信任开始建立</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：舱灵界面显示"当前驾驶模式：亲子守护"
+- <strong>画面</strong>：一个可爱的小盾牌图标，旁边写着"低冲击·高预告·全余量"
+- <strong>台词</strong>：
+  - 许姐：「这是什么？」
+  - 舱灵：「根据您的偏好，为您定制的驾驶风格。」
+- <strong>技术点</strong>：驾驶-座舱联动（模式可视化）
+- <strong>氛围</strong>：技术"人话化"</p>
+<hr />
+<h3>P06：拥堵考验</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：车辆驶入拥堵路段，车流缓慢
+- <strong>画面</strong>：右侧车辆蠢蠢欲动，有插队的迹象
+- <strong>台词</strong>：
+  - 许姐（内心OS）：<em>这种时候最容易被插队……</em>（紧张）
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：许姐的神经开始紧绷</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：舱灵界面突然亮起
+- <strong>画面</strong>：不是警报，而是一个"思考气泡"——显示系统正在评估右侧车辆意图
+- <strong>台词</strong>：
+  - 舱灵：「检测到右侧车辆有变道意图。」
+  - 舱灵：「可能性：72%。」
+- <strong>技术点</strong>：意图预测算法
+- <strong>氛围</strong>：系统"看得懂"其他车</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：舱灵继续"解释"
+- <strong>画面</strong>：界面上出现简化的示意图：右侧车辆、本车、安全距离，用动画展示系统决策
+- <strong>台词</strong>：
+  - 舱灵：「我选择保持当前车距，同时准备让行。」
+  - 舱灵：「原因：强行阻挡可能引发急刹，不符合您的舒适偏好。」
+- <strong>技术点</strong>：决策逻辑可视化
+- <strong>氛围</strong>："我为什么这么做"——透明化建立信任</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：右侧车辆果然变道插进来
+- <strong>画面</strong>：本车平稳减速让行，没有急刹，没有警报
+- <strong>台词</strong>：
+  - 舱灵：「车辆已安全并入，恢复正常跟车。」
+  - 许姐（惊讶）：「你……提前就知道？」
+- <strong>技术点</strong>：预测-决策-执行闭环
+- <strong>氛围</strong>：许姐的惊讶与认可</p>
+<p><strong>P06-5</strong>
+- <strong>场景</strong>：舱灵的界面变成温和的笑脸
+- <strong>画面</strong>：蓝色光环轻轻闪烁，像在"眨眼"
+- <strong>台词</strong>：
+  - 舱灵：「不是知道，是理解。」
+  - 舱灵：「理解您想要的安全感。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：金句时刻——"理解"而非"知道"</p>
+<hr />
+<h3>P07：故意试探</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：许姐突然开口
+- <strong>画面</strong>：许姐表情认真，带着一丝"考验"的意味
+- <strong>台词</strong>：
+  - 许姐：「靠边停车。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：突然的指令，测试系统反应</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：舱灵界面显示"指令识别中"
+- <strong>画面</strong>：光环变成思考中的黄色，没有立即执行
+- <strong>台词</strong>：
+  - 舱灵：「收到指令：靠边停车。」
+  - 舱灵：「为确认安全，需要二次确认。」
+- <strong>技术点</strong>：关键指令双确认机制
+- <strong>氛围</strong>：系统没有"盲从"</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：许姐愣住，然后点头
+- <strong>画面</strong>：许姐的眼神看向中控屏，表示确认
+- <strong>台词</strong>：
+  - 舱灵：「检测到眼神确认。」
+  - 舱灵：「请同时说"确认停车"。」
+- <strong>技术点</strong>：多模态确认（语音+视线）
+- <strong>氛围</strong>：严谨的安全设计</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：许姐开口确认
+- <strong>画面</strong>：车辆开始平稳变道，打转向灯，减速靠边
+- <strong>台词</strong>：
+  - 许姐：「……确认停车。」
+  - 舱灵：「正在靠边停车，请稍候。」
+- <strong>技术点</strong>：指令执行
+- <strong>氛围</strong>：安全流程完成</p>
+<p><strong>P07-5</strong>
+- <strong>场景</strong>：车辆停稳，许姐表情复杂
+- <strong>画面</strong>：许姐看着中控屏，若有所思
+- <strong>台词</strong>：
+  - 许姐：「为什么要确认两次？」
+  - 舱灵：「避免误触造成危险。」
+  - 舱灵：「您可能是和孩子说话，可能是自言自语——我不能自作主张。」
+- <strong>技术点</strong>：意图歧义处理
+- <strong>氛围</strong>：许姐被说服</p>
+<hr />
+<h3>P08：地下车库</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：车辆驶入4S店地下车库
+- <strong>画面</strong>：光线变暗，舱灵界面自动调暗亮度，切换到"夜间模式"
+- <strong>台词</strong>：
+  - 舱灵：「进入地下车库，已调整显示亮度。」
+  - 舱灵：「当前模式：泊车辅助就绪。」
+- <strong>技术点</strong>：环境感知→座舱自适应
+- <strong>氛围</strong>：无缝的场景切换</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：车位搜索中
+- <strong>画面</strong>：中控屏显示车位识别画面，空位被绿色框标注
+- <strong>台词</strong>：
+  - 舱灵：「检测到3个可用车位。」
+  - 舱灵：「建议选择B-07，距离电梯最近，方便您取车。」
+- <strong>技术点</strong>：车位推荐算法（结合用户习惯）
+- <strong>氛围</strong>：贴心的细节</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：许姐选择车位
+- <strong>画面</strong>：许姐点头，车辆开始自动泊车
+- <strong>台词</strong>：
+  - 许姐：「就这个吧。」
+  - 舱灵：「开始泊车，预计需要45秒。」
+- <strong>技术点</strong>：自动泊车
+- <strong>氛围</strong>：轻松的等待</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：泊车过程中
+- <strong>画面</strong>：舱灵界面实时显示车辆与周围障碍物的距离，用温柔的语音播报
+- <strong>台词</strong>：
+  - 舱灵：「左后方有柱子，距离1.2米，安全。」
+  - 舱灵：「正在调整角度……完美。」
+- <strong>技术点</strong>：泊车过程透明化
+- <strong>氛围</strong>："被理解的安全感"贯穿始终</p>
+<p><strong>P08-5</strong>
+- <strong>场景</strong>：车辆完美停入车位
+- <strong>画面</strong>：舱灵界面显示"泊车完成"，旁边有一个小烟花动画
+- <strong>台词</strong>：
+  - 舱灵：「泊车完成，欢迎下次同行。」
+  - 许姐（笑了）：「……你还挺会说话。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：试驾圆满结束</p>
+<hr />
+<h3>P09：展厅闭环</h3>
+<p><strong>P09-1</strong>
+- <strong>场景</strong>：许姐回到展厅，柚子"嗖"地滑过来
+- <strong>画面</strong>：柚子手里捧着一个小平板，LED屏显示期待的表情(✧ω✧)
+- <strong>台词</strong>：
+  - 柚子：「许姐许姐！柚子给您准备了惊喜～」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：仪式感收尾</p>
+<p><strong>P09-2</strong>
+- <strong>场景</strong>：柚子展示平板上的内容
+- <strong>画面</strong>：三张漫画风格的"试驾回放卡"，每张都是许姐试驾中的关键瞬间
+- <strong>台词</strong>：
+  - 柚子：「这是您今天的"安心时刻"～」
+- <strong>技术点</strong>：试驾数据→可视化回放
+- <strong>氛围</strong>：惊喜感</p>
+<p><strong>P09-3</strong>
+- <strong>场景</strong>：第一张卡片特写
+- <strong>画面</strong>：卡通风格的许姐坐在驾驶座，旁边写着：「您最放松的时刻——平稳跟车，没有突然感」
+- <strong>台词</strong>：
+  - 许姐（念出来）：「最放松的时刻……」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：情感共鸣</p>
+<p><strong>P09-4</strong>
+- <strong>场景</strong>：第二张卡片
+- <strong>画面</strong>：卡通许姐看着插队的车，表情从紧张变成释然，旁边写着：「您最认可的时刻——系统提前预判，让您有准备」
+- <strong>台词</strong>：
+  - 许姐（轻声）：「……确实。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：被看见、被理解</p>
+<p><strong>P09-5</strong>
+- <strong>场景</strong>：第三张卡片
+- <strong>画面</strong>：卡通许姐和舱灵"握手"（拟人化），旁边写着：「您最信任的时刻——双确认机制，安全第一」
+- <strong>台词</strong>：
+  - 许姐（笑了）：「这个……我当时确实是想试探它。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：坦诚与信任</p>
+<hr />
+<h3>P10：成交一问</h3>
+<p><strong>P10-1</strong>
+- <strong>场景</strong>：岚岚走过来，接过柚子的话
+- <strong>画面</strong>：岚岚站在许姐身边，指着三张卡片
+- <strong>台词</strong>：
+  - 岚岚：「许姐，您发现了吗？」
+  - 岚岚：「这三张卡片，说的不是车多厉害。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：销售的关键时刻</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：岚岚直视许姐的眼睛
+- <strong>画面</strong>：岚岚的表情真诚而专业
+- <strong>台词</strong>：
+  - 岚岚：「说的是——<strong>您被理解了。</strong>」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：金句时刻</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：许姐沉默片刻
+- <strong>画面</strong>：许姐低头看着手机屏保（女儿照片），又抬头看车
+- <strong>台词</strong>：
+  - 许姐（内心OS）：<em>是啊……我要的不就是这个吗。</em>
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：内心戏</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：岚岚抛出成交关键一问
+- <strong>画面</strong>：岚岚微笑着，语气轻柔但有力
+- <strong>台词</strong>：
+  - 岚岚：「许姐，您想要的是<strong>被理解的安全感</strong>，对吗？」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：成交时刻</p>
+<p><strong>P10-5</strong>
+- <strong>场景</strong>：许姐点头
+- <strong>画面</strong>：许姐的嘴角上扬，眼神坚定
+- <strong>台词</strong>：
+  - 许姐：「……对。」
+  - 许姐：「给我讲讲配置吧。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：成交达成！</p>
+<p><strong>P10-6</strong>
+- <strong>场景</strong>：柚子跳起来转圈，LED屏变成庆祝烟花
+- <strong>画面</strong>：柚子夸张地挥舞手臂，岚岚笑着摇头
+- <strong>台词</strong>：
+  - 柚子：「成交啦成交啦！许姐是柚子的朋友啦～」
+  - 岚岚：「柚子，冷静点……」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：喜剧收尾，温馨可爱</p>
+<hr />
+<h3>P11：后台庆祝</h3>
+<p><strong>P11-1</strong>
+- <strong>场景</strong>：后台监控室，林嘉和阿铠击掌
+- <strong>画面</strong>：屏幕上显示"试驾转化率+1"，两人表情轻松
+- <strong>台词</strong>：
+  - 林嘉：「又拿下一位" skeptics "。」
+  - 阿铠：「数据会说话——理解比炫技管用。」
+- <strong>技术点</strong>：试驾数据闭环
+- <strong>氛围</strong>：幕后的成就感</p>
+<p><strong>P11-2</strong>
+- <strong>场景</strong>：阿铠看着许姐的完整数据档案
+- <strong>画面</strong>：屏幕上显示"用户偏好已保存，下次自动调用"
+- <strong>台词</strong>：
+  - 阿铠：「许姐的偏好已经进系统了。」
+  - 阿铠：「下次她来，舱灵会直接说："欢迎回来，亲子守护模式已就绪。"」
+- <strong>技术点</strong>：用户画像持续学习
+- <strong>氛围：技术的人文温度</strong></p>
+<p><strong>P11-3</strong>
+- <strong>场景</strong>：林嘉看着窗外展厅里的许姐
+- <strong>画面</strong>：许姐正在听岚岚讲解，表情轻松愉快
+- <strong>台词</strong>：
+  - 林嘉：「其实许姐代表了很多客户。」
+  - 林嘉：「她们不是要最快的车，是要最懂她们的车。」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：产品经理的感悟</p>
+<hr />
+<h3>P12：柚子的小剧场</h3>
+<p><strong>P12-1</strong>
+- <strong>场景</strong>：展厅角落，柚子"偷偷"打开日志
+- <strong>画面</strong>：柚子的LED屏变成"日记模式"，一行行文字滚动
+- <strong>台词</strong>：
+  - 柚子（内心OS）：<em>柚子日记：今天帮许姐找到了安心。</em>
+  - 柚子（内心OS）：<em>柚子好开心～</em>
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：机器人的"小心思"</p>
+<p><strong>P12-2</strong>
+- <strong>场景</strong>：柚子突然"警觉"
+- <strong>画面</strong>：柚子头部180度转向门口，LED屏变成雷达扫描样式
+- <strong>台词</strong>：
+  - 柚子：「检测到新访客！」
+  - 柚子：「柚子出击～～！」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：柚子永远热情，永远可爱</p>
+<p><strong>P12-3</strong>
+- <strong>场景</strong>：柚子"嗖"地滑向门口
+- <strong>画面</strong>：柚子在光滑的展厅地面上滑行，姿势像溜冰运动员
+- <strong>台词</strong>：
+  - 柚子：「欢迎光临～柚子为您服务～」
+- <strong>技术点</strong>：无
+- <strong>氛围</strong>：章末小彩蛋，柚子的日常</p>
+<hr />
+<h2>章末彩蛋页：驾驶策略 × 座舱提示</h2>
+<h3>彩蛋P01：为什么同样的情况，提示方式不同？</h3>
+<p><strong>画面设计</strong>：
+- 左侧：拥堵路段，前车急刹
+- 中间：三种不同的座舱提示方式
+- 右侧：对应的用户类型</p>
+<p><strong>内容</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>用户类型</th>
+<th>驾驶策略</th>
+<th>座舱提示</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>性能爱好者</strong></td>
+<td>激进跟车，快速响应</td>
+<td>「前车减速，准备超车窗口」</td>
+<td>他们喜欢掌控感</td>
+</tr>
+<tr>
+<td><strong>商务人士</strong></td>
+<td>平稳优先，预判为主</td>
+<td>「前方拥堵，已规划绕行路线」</td>
+<td>他们要效率，不要惊吓</td>
+</tr>
+<tr>
+<td><strong>亲子家庭（许姐型）</strong></td>
+<td>保守安全，高预告</td>
+<td>「前车可能减速，我会提前轻踩」</td>
+<td>他们要"被预告的安全"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>阿铠解说框</strong>：</p>
+<blockquote>
+<p>「同样的传感器数据，不同的意图理解，不同的提示策略。
+这就是舱驾一体的核心——<strong>驾驶和座舱不是各干各的，是一起理解人。</strong>」</p>
+</blockquote>
+<hr />
+<h3>彩蛋P02：提示的"语气"怎么定？</h3>
+<p><strong>画面设计</strong>：
+- 一个调音台风格的界面，各种滑块
+- 每个滑块对应一个"语气参数"</p>
+<p><strong>内容</strong>：</p>
+<pre><code>语气调音台
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+紧急程度 [━━━━●━━━━] 中等
+（太低→没反应，太高→吓到人）
+
+解释深度 [━━━━━━●━━] 较深
+（浅→&quot;刹车了&quot;，深→&quot;因为前车减速，所以刹车&quot;）
+
+情感温度 [━━━━━●━━━] 温和
+（冷→机械音，热→像朋友聊天）
+
+预告提前量 [━━━━━━━●━] 较长
+（短→事后解释，长→提前3秒预告）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+</code></pre>
+<p><strong>林嘉解说框</strong>：</p>
+<blockquote>
+<p>「这些参数不是工程师拍脑袋定的，是<strong>从千万次试驾数据里学出来的</strong>。
+许姐的"亲子守护模式"，就是这些滑块的特定组合。」</p>
+</blockquote>
+<hr />
+<h3>彩蛋P03：柚子的"三问"从哪来？</h3>
+<p><strong>画面设计</strong>：
+- 柚子站在中间，三个问题环绕
+- 每个问题下面有"技术翻译"</p>
+<p><strong>内容</strong>：</p>
+<p><strong>Q1: 你最怕什么？</strong>
+→ 技术翻译：加速度阈值 / 预警提前量 / 安全余量设定</p>
+<p><strong>Q2: 你最常去哪？</strong>
+→ 技术翻译：路线偏好学习 / 场景模式匹配 / 地理围栏触发</p>
+<p><strong>Q3: 车里谁最重要？</strong>
+→ 技术翻译：乘客画像 / 紧急联系人 / 情感优先级</p>
+<p><strong>柚子解说框</strong>：</p>
+<blockquote>
+<p>「柚子不懂代码，但柚子懂人心～
+三个问题，就是打开信任的钥匙～」</p>
+</blockquote>
+<hr />
+<h2>本章偏好卡：许姐的"亲子守护"档案</h2>
+<h3>卡片正面（漫画风格）</h3>
+<pre><code>┌─────────────────────────────────────┐
+│  🚗 许姐的专属驾驶档案              │
+│                                     │
+│     ┌─────────┐                     │
+│     │  (◕‿◕)  │  亲子守护模式       │
+│     │ 许姐    │  SAFETY FIRST       │
+│     └─────────┘                     │
+│                                     │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│                                     │
+│  🛡️ 安全偏好                        │
+│     加速度变化 &lt; 0.15g              │
+│     预警提前 &gt; 150米                │
+│     安全余量 &gt; 1.5倍标准            │
+│                                     │
+│  🎯 常用路线                        │
+│     小星星幼儿园 ★★★★★            │
+│     爸妈家 ★★★★☆                  │
+│     周末公园 ★★★☆☆                │
+│                                     │
+│  💝 最重要的人                      │
+│     女儿（小名：糖糖）              │
+│     紧急联系人：已设置              │
+│                                     │
+└─────────────────────────────────────┘
+</code></pre>
+<h3>卡片背面（技术解读）</h3>
+<pre><code>┌─────────────────────────────────────┐
+│  🔧 技术参数（阿铠版）              │
+│                                     │
+│  驾驶策略：CONSERVATIVE_FAMILY      │
+│  座舱提示：EXPLAIN_FIRST            │
+│  确认机制：DUAL_CONFIRM             │
+│                                     │
+│  关键阈值：                          │
+│  - 纵向加速度 |ay| &lt; 1.5 m/s²       │
+│  - 横向加速度 |ax| &lt; 2.0 m/s²       │
+│  - 预警距离 d &gt; 150m                │
+│  - 跟车时距 τ &gt; 2.5s                │
+│                                     │
+│  座舱联动：                          │
+│  - 提示语气：温和+解释型             │
+│  - 显示模式：低刺激+高信息           │
+│  - 音效：柔和提示音，禁用警报        │
+│                                     │
+│  下次上车自动激活 ✅                 │
+│  可分享至家庭账号 ✅                 │
+│                                     │
+└─────────────────────────────────────┘
+</code></pre>
+<h3>柚子手写备注（角落小字）</h3>
+<blockquote>
+<p>「许姐今天笑了3次～
+柚子记在小本本上啦～
+下次见～～ (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧」</p>
+</blockquote>
+<hr />
+<h2>本章金句回顾</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>金句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>舱灵</td>
+<td>「今天的试驾没有"惊喜"，只有"理解"。」</td>
+</tr>
+<tr>
+<td>舱灵</td>
+<td>「不是知道，是理解。理解您想要的安全感。」</td>
+</tr>
+<tr>
+<td>舱灵</td>
+<td>「您可能是和孩子说话，可能是自言自语——我不能自作主张。」</td>
+</tr>
+<tr>
+<td>岚岚</td>
+<td>「您想要的是被理解的安全感，对吗？」</td>
+</tr>
+<tr>
+<td>阿铠</td>
+<td>「数据会说话——理解比炫技管用。」</td>
+</tr>
+<tr>
+<td>林嘉</td>
+<td>「她们不是要最快的车，是要最懂她们的车。」</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>下章预告</h2>
+<h3>Chapter 3：《交付日的意外》</h3>
+<blockquote>
+<p>许姐提车当天，女儿糖糖突然发烧。
+原定的新车讲解被打乱，但"舱灵+柚子"的组合给出了意想不到的解决方案……</p>
+</blockquote>
+<p><strong>悬念钩子</strong>：
+- 当计划被打乱，智能系统如何"随机应变"？
+- 许姐会发现，被理解的安全感，不止在试驾时……</p>
+<hr />
+<p><em>本章完</em></p>
+<p><strong>脚本编写</strong>：AI Assistant<br />
+<strong>版本</strong>：v1.0<br />
+<strong>页数</strong>：12页 + 3页彩蛋<br />
+<strong>总格数</strong>：约55格</p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="chapter3">
+      <h2>Chapter 3：展厅迷路的未来</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter3/scene01_showroom_chaos.png" alt="P01 开场：展厅里的&quot;灾难&quot;" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01 开场：展厅里的&quot;灾难&quot;</span>
+              <span class="cap-sub">张爸爸看配置表懵圈，小宇跑远，岚岚崩溃。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter3/scene02_gamified_tour.png" alt="P02 救场登场：柚子出击" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02 救场登场：柚子出击</span>
+              <span class="cap-sub">柚子启动导览模式："你最在意什么？"</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter3/scene03_safety_demo.png" alt="P03 游戏化导览：集徽章任务" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03 游戏化导览：集徽章任务</span>
+              <span class="cap-sub">柚子发布任务：集齐三枚徽章解锁神秘奖励！</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter3/scene04_family_photo.png" alt="P04 第一站：安全卫士徽章" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P04 第一站：安全卫士徽章</span>
+              <span class="cap-sub">盲区监测演示：座椅震动提醒，张爸爸获首枚徽章。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 3：展厅迷路的未来</h1>
+<blockquote>
+<p><strong>主题</strong>：人形机器人导览把"逛展厅"变成"体验旅程"；车与店共享一套"客户旅程记忆"。</p>
+</blockquote>
+<hr />
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>林嘉</strong></td>
+<td>产品经理</td>
+<td>在监控室观察用户行为数据</td>
+</tr>
+<tr>
+<td><strong>岚岚</strong></td>
+<td>门店销售冠军</td>
+<td>忙到分身乏术，被"解救"</td>
+</tr>
+<tr>
+<td><strong>柚子</strong></td>
+<td>Y-01人形机器人</td>
+<td>游戏NPC式导览员，肢体夸张但可靠</td>
+</tr>
+<tr>
+<td><strong>舱灵</strong></td>
+<td>C-Ling车载智能体</td>
+<td>与柚子协同，车内车外无缝衔接</td>
+</tr>
+<tr>
+<td><strong>张爸爸</strong></td>
+<td>购车客户</td>
+<td>看配置表看到懵，关心续航与安全</td>
+</tr>
+<tr>
+<td><strong>李妈妈</strong></td>
+<td>购车客户</td>
+<td>爱拍照，在意氛围和舒适度</td>
+</tr>
+<tr>
+<td><strong>小宇</strong></td>
+<td>购车客户（8岁）</td>
+<td>活泼好动，喜欢太空和冒险</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01 开场：展厅里的"灾难"</h3>
+<p><strong>P01-1</strong>
+- <strong>场景</strong>：大型品牌体验馆入口，挑高大厅，落地窗外是城市天际线
+- <strong>画面</strong>：广角镜头，展现三层展厅的宏伟空间。玻璃旋转门外，一家人正走进来。
+- <strong>台词</strong>：
+  - 旁白：「周日下午2点，未来出行体验馆。」
+- <strong>技术点</strong>：展厅设计理念——沉浸式品牌体验空间
+- <strong>氛围</strong>：明亮、现代、充满期待感</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：展厅入口接待台
+- <strong>画面</strong>：岚岚正在同时应对三组客户，手忙脚乱。旁边还有客户在排队。
+- <strong>台词</strong>：
+  - 岚岚（内心OS）：「周末的展厅就像战场...」
+  - 客户A："这个续航到底多少？"
+  - 客户B："能试驾吗？要等多久？"
+  - 岚岚："各位稍等，我马上——"
+- <strong>技术点</strong>：传统展厅人力瓶颈
+- <strong>氛围</strong>：忙碌、紧张、略带喜剧感</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：展厅中央展区
+- <strong>画面</strong>：张爸爸拿着配置单，眉头紧锁。李妈妈举着手机四处拍照。小宇已经跑向远处的展车。
+- <strong>台词</strong>：
+  - 张爸爸："这个CLTC和WLTC有什么区别..."
+  - 李妈妈："老公，这个灯光好漂亮，快给我拍一张！"
+  - 小宇（远处喊）："哇！那个车会发光！"
+- <strong>技术点</strong>：不同家庭成员的关注点差异
+- <strong>氛围</strong>：各自为政、信息过载</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：岚岚视角，看到小宇跑远
+- <strong>画面</strong>：岚岚表情惊恐，手指向小宇跑走的方向。背景中其他客户还在等待。
+- <strong>台词</strong>：
+  - 岚岚："小朋友别跑——！"（内心崩溃）
+  - 旁白：「这就是展厅销售的日常：一人分饰三角。」
+- <strong>技术点</strong>：客户旅程断点
+- <strong>氛围</strong>：喜剧性危机</p>
+<hr />
+<h3>P02 救场登场：柚子出击</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：展厅中央，柚子从待机区"苏醒"
+- <strong>画面</strong>：柚子眼睛亮起蓝光，头部微微转动锁定目标。姿态像游戏角色激活。
+- <strong>台词</strong>：
+  - 柚子（电子音效+温暖人声）："检测到客户分流需求，Y-01启动导览模式。"
+- <strong>技术点</strong>：人形机器人待机-激活机制
+- <strong>氛围</strong>：科技感、可靠感</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：柚子走向岚岚
+- <strong>画面</strong>：柚子举起机械手臂，做出"交给我"的手势。岚岚露出得救的表情。
+- <strong>台词</strong>：
+  - 柚子："岚岚姐，这位先生和女士交给我，你去追那位小探险家吧。"
+  - 岚岚："柚子！你是我的神！"
+- <strong>技术点</strong>：人机协作分工
+- <strong>氛围</strong>：轻松、解围</p>
+<p><strong>P02-3</strong>
+- <strong>场景</strong>：柚子面对张爸爸和李妈妈
+- <strong>画面</strong>：柚子弯腰行礼（夸张但优雅的日式鞠躬），胸前投影出一个小型全息界面。
+- <strong>台词</strong>：
+  - 柚子："欢迎来到未来出行体验馆！我是您的专属导览员柚子。"
+  - 柚子："在正式开始之前，请允许我问一个问题——"
+- <strong>技术点</strong>：多模态交互（语音+视觉+肢体）
+- <strong>氛围</strong>：仪式感、游戏化开场</p>
+<p><strong>P02-4</strong>
+- <strong>场景</strong>：柚子特写，眼睛闪烁期待的光芒
+- <strong>画面</strong>：柚子双手捧着一个虚拟的"问题气泡"，像RPG游戏里的NPC。
+- <strong>台词</strong>：
+  - 柚子：「你最在意什么？」
+  - 张爸爸&amp;李妈妈（愣住）："啊？"
+- <strong>技术点</strong>：客户意图采集的第一入口
+- <strong>氛围</strong>：仪式感、轻微喜剧效果</p>
+<hr />
+<h3>P03 游戏化导览：集徽章任务</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：柚子胸前投影展开成全息任务面板
+- <strong>画面</strong>：三个发光的徽章图标悬浮在空中——「安全卫士」「舒适大师」「未来探索者」。
+- <strong>台词</strong>：
+  - 柚子："本馆设有三大体验站，集齐徽章可解锁神秘奖励哦！"
+  - 李妈妈："哇，像游戏一样！"
+  - 张爸爸："神秘奖励是什么？"
+- <strong>技术点</strong>：游戏化客户旅程设计
+- <strong>氛围</strong>：趣味、参与感</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：柚子带领两人走向第一站
+- <strong>画面</strong>：柚子走路姿态像漫画角色一样有弹性，时不时回头确认客户跟上。
+- <strong>台词</strong>：
+  - 柚子："第一站——安全科技区！张先生的关注点已同步。"
+  - 张爸爸（惊讶）："你怎么知道我姓张？"
+  - 柚子（眨眼）："预约信息+人脸识别，这是基本操作~"
+- <strong>技术点</strong>：客户身份识别与偏好预加载
+- <strong>氛围</strong>：智能、贴心</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：岚岚追上小宇
+- <strong>画面</strong>：岚岚蹲下来和小宇平视，背景是一辆炫酷的概念车。
+- <strong>台词</strong>：
+  - 岚岚："小宇，想不想和机器人哥哥一起冒险？"
+  - 小宇："机器人？在哪里？"
+  - 岚岚："来，姐姐带你去找他！"
+- <strong>技术点</strong>：儿童客户的心理连接
+- <strong>氛围</strong>：温情、引导</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：监控室，林嘉在看数据大屏
+- <strong>画面</strong>：大屏显示展厅热力图，柚子周围聚集着越来越多的客户。
+- <strong>台词</strong>：
+  - 林嘉："柚子的客户停留时间比传统导览长了40%..."
+  - 林嘉："关键是——他们真的在'玩'，而不是在'等'。"
+- <strong>技术点</strong>：客户行为数据分析
+- <strong>氛围</strong>：专业、洞察</p>
+<hr />
+<h3>P04 第一站：安全卫士徽章</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：安全科技展区，巨大的弧形屏幕
+- <strong>画面</strong>：屏幕播放着盲区监测动画。柚子站在屏幕前，摆出夸张的"危险警示"姿势。
+- <strong>台词</strong>：
+  - 柚子："注意注意！盲区危险等级MAX！"
+  - 柚子（肢体语言）：双手交叉在胸前，头部左右快速摆动，像警报灯。
+- <strong>技术点</strong>：盲区监测技术可视化
+- <strong>氛围</strong>：戏剧化、印象深刻</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：柚子演示盲区场景
+- <strong>画面</strong>：柚子用机械手臂模拟车辆，另一个手臂模拟行人，做出"差点撞上"的夸张动作。
+- <strong>台词</strong>：
+  - 柚子："当行人进入盲区，舱灵会——"
+  - 屏幕动画：车内视角，盲区警示灯亮起，座椅震动提醒。
+- <strong>技术点</strong>：驾驶-座舱联动预警
+- <strong>氛围</strong>：直观、易懂</p>
+<p><strong>P04-3</strong>
+- <strong>场景</strong>：张爸爸认真观看
+- <strong>画面</strong>：张爸爸推了推眼镜，表情从怀疑变为认同。
+- <strong>台词</strong>：
+  - 张爸爸："这个震动提醒很实用，我爸开车就容易忽视盲区。"
+  - 柚子："不仅如此，舱灵还会自动调整座椅姿态，让驾驶员保持最佳视野。"
+- <strong>技术点</strong>：驾驶意图理解→座舱主动响应
+- <strong>氛围</strong>：专业、可信</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：柚子"颁发"徽章
+- <strong>画面</strong>：柚子胸前投影出一个发光的「安全卫士」徽章，飘向张爸爸的手环。
+- <strong>台词</strong>：
+  - 柚子："恭喜张先生获得第一枚徽章！安全知识+1！"
+  - 系统音效：「叮~」
+- <strong>技术点</strong>：客户旅程数字化标记
+- <strong>氛围</strong>：成就感、游戏反馈</p>
+<hr />
+<h3>P05 第二站：舒适大师徽章</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：智能座舱体验区，一辆展示车被切开剖面
+- <strong>画面</strong>：李妈妈站在车旁，柚子正在介绍座椅功能。车内氛围灯随柚子的话语变换颜色。
+- <strong>台词</strong>：
+  - 柚子："李妈妈的拍照作品我都有看到哦，您对'美'很有追求呢~"
+  - 李妈妈（惊喜）："你怎么知道我喜欢拍照？"
+- <strong>技术点</strong>：社交数据+行为分析
+- <strong>氛围</strong>：被理解的愉悦</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：车内氛围灯演示
+- <strong>画面</strong>：氛围灯从冷白变为暖黄，再到梦幻紫。柚子做出"施魔法"的夸张手势。
+- <strong>台词</strong>：
+  - 柚子："舱灵可以根据心情、时间、甚至目的地自动调节氛围。"
+  - 柚子："去海边？清爽蓝。约会？浪漫粉。加班回家？治愈暖黄。"
+- <strong>技术点</strong>：场景化氛围智能
+- <strong>氛围</strong>：梦幻、向往</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：岚岚带着小宇赶到
+- <strong>画面</strong>：小宇看到会变色的车，眼睛发亮。岚岚松了口气。
+- <strong>台词</strong>：
+  - 小宇："妈妈！这个车会变色！"
+  - 李妈妈："小宇快来，柚子哥哥要带我们一起集徽章！"
+- <strong>技术点</strong>：家庭客户旅程重聚
+- <strong>氛围</strong>：团圆、温馨</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：柚子面向一家人
+- <strong>画面</strong>：柚子双手张开，像游戏NPC发布团队任务。
+- <strong>台词</strong>：
+  - 柚子："检测到家庭成员到齐！开启'家庭模式'！"
+  - 柚子："下一枚徽章需要全家协作才能获得哦~"
+- <strong>技术点</strong>：家庭账户协同
+- <strong>氛围</strong>：团队感、期待</p>
+<hr />
+<h3>P06 第三站：未来探索者徽章</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：AR互动墙前，一整面墙都是可触摸的屏幕
+- <strong>画面</strong>：小宇伸手触碰屏幕，屏幕上的太空飞船跟着他的手指移动。
+- <strong>台词</strong>：
+  - 小宇："哇！我是宇航员！"
+  - 柚子："小宇喜欢太空对吗？舱灵可以把你喜欢的主题同步到车里哦。"
+- <strong>技术点</strong>：儿童偏好采集与个性化
+- <strong>氛围</strong>：童趣、想象力</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：AR墙展示未来出行场景
+- <strong>画面</strong>：屏幕上显示一辆车行驶在太空主题的虚拟道路上，车内是小宇的卡通形象。
+- <strong>台词</strong>：
+  - 柚子："看，这是'太空探索模式'——窗外是星空，车内是飞船控制台。"
+  - 小宇："太酷了！我要这个！"
+- <strong>技术点</strong>：沉浸式主题体验
+- <strong>氛围</strong>：科幻、梦想</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：张爸爸提出疑问
+- <strong>画面</strong>：张爸爸指着屏幕上的数据面板，表情认真。
+- <strong>台词</strong>：
+  - 张爸爸："这些花里胡哨的功能，会不会影响驾驶安全？"
+  - 柚子（认真脸）："张先生问到了关键点。"
+- <strong>技术点</strong>：家长对娱乐功能的担忧
+- <strong>氛围</strong>：转折、严肃</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：柚子解释分工机制
+- <strong>画面</strong>：屏幕分成两半，左边是"行车模式"（简洁界面），右边是"停车模式"（丰富主题）。
+- <strong>台词</strong>：
+  - 柚子："舱灵有严格的'驾驶优先级'——行驶时只显示必要信息。"
+  - 柚子："太空主题？只有在安全停车时才会全屏展开。"
+- <strong>技术点</strong>：驾驶场景感知→内容分级
+- <strong>氛围</strong>：专业、安心</p>
+<hr />
+<h3>P07 关键对话：机器人会开车吗？</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：一家人围坐在"移动客厅"体验区
+- <strong>画面</strong>：这是一辆车的内部，但被布置成客厅的样子——有沙发、茶几、甚至一个小书架。
+- <strong>台词</strong>：
+  - 小宇（突然问）："柚子柚子，你会开车吗？"
+  - 柚子（愣住，头部歪向一边）："呃..."
+- <strong>技术点</strong>：人形机器人能力边界
+- <strong>氛围</strong>：童真的问题、喜剧停顿</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：柚子一本正经地回答
+- <strong>画面</strong>：柚子站直身体，像宣誓一样举起右手。
+- <strong>台词</strong>：
+  - 柚子："我不开车。"
+  - 小宇："啊？那你做什么？"
+- <strong>技术点</strong>：机器人员工的功能定位
+- <strong>氛围</strong>：悬念</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：柚子解释分工
+- <strong>画面</strong>：柚子用手指在空中画出两个圆圈，一个标"车外"，一个标"车内"。
+- <strong>台词</strong>：
+  - 柚子："我的任务是——让爸爸开得更轻松。"
+  - 柚子："我在车外搞定一切杂事，舱灵在车内守护每一次出行。"
+- <strong>技术点</strong>："人-车-店"协同分工
+- <strong>氛围</strong>：清晰、可靠</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：可视化分工图
+- <strong>画面</strong>：分镜分成两部分——
+  - 左边：柚子在展厅导览、讲解、递水、拍照
+  - 右边：舱灵在车内监测路况、调节氛围、安全预警
+- <strong>台词</strong>：
+  - 柚子："车外服务，交给我。"
+  - 舱灵（从车内屏幕浮现）："车内体验，交给我。"
+  - 合："无缝衔接，一路陪伴。"
+- <strong>技术点</strong>：舱驾一体延伸到"店-车"协同
+- <strong>氛围</strong>：专业、完整</p>
+<hr />
+<h3>P08 客户旅程记忆的诞生</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：移动客厅内，一家人放松地坐着
+- <strong>画面</strong>：李妈妈靠在座椅上，张爸爸翻阅电子手册，小宇在玩AR游戏。
+- <strong>台词</strong>：
+  - 李妈妈："这比传统4S店舒服多了..."
+  - 张爸爸："而且真的了解了我们想要什么。"
+- <strong>技术点</strong>：体验经济&gt;交易经济
+- <strong>氛围</strong>：满意、放松</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：柚子"扫描"全家的互动数据
+- <strong>画面</strong>：柚子眼睛闪过数据流，胸前投影出三个头像——爸爸、妈妈、小宇，各自关联着不同的偏好标签。
+- <strong>台词</strong>：
+  - 柚子（内心OS/旁白）："张先生：安全&gt;续航&gt;性价比。李女士：舒适&gt;美观&gt;仪式感。小宇：趣味&gt;互动&gt;探索。"
+- <strong>技术点</strong>：多成员意图聚合
+- <strong>氛围</strong>：智能、个性化</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：岚岚走过来，柚子将数据同步给她
+- <strong>画面</strong>：柚子手指轻点，一个全息卡片飘向岚岚的平板。
+- <strong>台词</strong>：
+  - 柚子："岚岚姐，客户旅程数据已同步。"
+  - 岚岚："哇，这比我们的问卷详细多了..."
+- <strong>技术点</strong>：客户旅程记忆生成
+- <strong>氛围</strong>：效率、惊喜</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：岚岚查看"家庭出行偏好卡"
+- <strong>画面</strong>：平板显示一张精美的卡片——顶部是一家三口的卡通合影，下面是分栏的偏好数据。
+- <strong>台词</strong>：
+  - 岚岚："张先生在意安全，李女士喜欢氛围，小宇想要太空主题..."
+  - 岚岚："这比'您预算多少'有用一百倍！"
+- <strong>技术点</strong>：结构化客户洞察
+- <strong>氛围</strong>：洞察、价值感</p>
+<hr />
+<h3>P09 温馨收尾：全家合影</h3>
+<p><strong>P09-1</strong>
+- <strong>场景</strong>：移动客厅体验区，氛围灯调成暖黄色
+- <strong>画面</strong>：一家人坐在"客厅"里，柚子站在旁边举起机械手臂比"耶"，舱灵的车内屏幕显示一个笑脸。
+- <strong>台词</strong>：
+  - 柚子："来，说'未来出行'！"
+  - 全家："未来出行——！"
+- <strong>技术点</strong>：情感化交互设计
+- <strong>氛围</strong>：温馨、纪念</p>
+<p><strong>P09-2</strong>
+- <strong>场景</strong>：合影照片自动生成
+- <strong>画面</strong>：照片从虚到实"打印"出来，边框是太空主题（迎合小宇的喜好）。
+- <strong>台词</strong>：
+  - 小宇："哇！有星星！"
+  - 李妈妈："这张照片拍得真好..."
+- <strong>技术点</strong>：个性化内容生成
+- <strong>氛围</strong>：惊喜、满意</p>
+<p><strong>P09-3</strong>
+- <strong>场景</strong>：张爸爸问出关键问题
+- <strong>画面</strong>：张爸爸看着手中的偏好卡，表情认真。
+- <strong>台词</strong>：
+  - 张爸爸："这些数据...会保存多久？"
+  - 岚岚（专业地）："张先生放心，所有数据都经过您的授权，随时可以查看或删除。"
+- <strong>技术点</strong>：隐私合规前置
+- <strong>氛围</strong>：信任、透明</p>
+<p><strong>P09-4</strong>
+- <strong>场景</strong>：柚子补充说明
+- <strong>画面</strong>：柚子做出"保护"的手势，胸前显示一个盾牌图标。
+- <strong>台词</strong>：
+  - 柚子："您的旅程记忆，只属于您。"
+  - 柚子："我们用它来提供更好的服务，绝不用于其他目的。"
+- <strong>技术点</strong>：隐私承诺
+- <strong>氛围</strong>：安心、可靠</p>
+<hr />
+<h3>P10 章末过渡</h3>
+<p><strong>P10-1</strong>
+- <strong>场景</strong>：展厅出口，一家人依依不舍
+- <strong>画面</strong>：小宇回头和柚子挥手，张爸爸和李妈妈微笑着离开。
+- <strong>台词</strong>：
+  - 小宇："柚子哥哥再见！下次我还要来！"
+  - 柚子（挥手）："随时欢迎，小宇航员！"
+- <strong>技术点</strong>：客户忠诚度建立
+- <strong>氛围</strong>：温情、期待</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：岚岚看着平板上的数据
+- <strong>画面</strong>：岚岚露出满意的笑容，平板上显示"客户满意度：98%""停留时长：47分钟"。
+- <strong>台词</strong>：
+  - 岚岚："以前客户待10分钟就想走，现在..."
+  - 岚岚："他们真的在'体验'，而不只是'看车'。"
+- <strong>技术点</strong>：客户旅程价值量化
+- <strong>氛围</strong>：成就感</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：监控室，林嘉做笔记
+- <strong>画面</strong>：林嘉在白板上写下："舱驾一体 × 人形伙伴 = 客户旅程的完整闭环"
+- <strong>台词</strong>：
+  - 林嘉："从进店到上车，从展厅到座舱..."
+  - 林嘉："这才是真正的'无缝体验'。"
+- <strong>技术点</strong>：产品洞察
+- <strong>氛围</strong>：专业、前瞻</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：柚子回到待机区，眼睛渐暗
+- <strong>画面</strong>：柚子坐下，进入充电/待机状态，但嘴角保持微笑。
+- <strong>台词</strong>：
+  - 柚子（轻声）："下一位客户，会是谁呢..."
+  - 旁白：「展厅的故事，还在继续。」
+- <strong>技术点</strong>：机器人员工的工作节奏
+- <strong>氛围</strong>：宁静、期待</p>
+<hr />
+<h2>章末彩蛋页：什么是"客户旅程记忆"？</h2>
+<h3>彩蛋P01 概念解释</h3>
+<p><strong>彩蛋P01-1</strong>
+- <strong>场景</strong>：漫画风格的科普页面
+- <strong>画面</strong>：一个大脑形状的图标，里面流动着各种数据符号（位置、偏好、互动记录）。
+- <strong>台词</strong>：
+  - 标题：「客户旅程记忆」
+  - 副标题：不是监控，是理解
+- <strong>技术点</strong>：概念引入
+- <strong>氛围</strong>：科普、友好</p>
+<p><strong>彩蛋P01-2</strong>
+- <strong>场景</strong>：对比图示
+- <strong>画面</strong>：左右对比——
+  - 左边（传统）："您贵姓？""预算多少？""喜欢什么颜色？"（客户疲惫脸）
+  - 右边（旅程记忆）："张先生，根据您上次的体验，我推荐..."（客户惊喜脸）
+- <strong>台词</strong>：
+  - 旁白：「不用重复回答同样的问题，因为系统'记得'你。」
+- <strong>技术点</strong>：客户旅程记忆 vs 传统问卷
+- <strong>氛围</strong>：对比、价值</p>
+<p><strong>彩蛋P01-3</strong>
+- <strong>场景</strong>：数据流动示意图
+- <strong>画面</strong>：一个流程图——
+  - 进店 → 互动 → 偏好采集 → 加密存储 → 授权使用 → 个性化服务
+- <strong>台词</strong>：
+  - 旁白：「每一步都经过您的同意，每一项都可以追溯。」
+- <strong>技术点</strong>：数据生命周期
+- <strong>氛围</strong>：透明、可信</p>
+<p><strong>彩蛋P01-4</strong>
+- <strong>场景</strong>：隐私保护承诺
+- <strong>画面</strong>：一个大盾牌，上面写着「您的数据，您做主」。周围是小图标——查看、修改、删除、导出。
+- <strong>台词</strong>：
+  - 柚子："旅程记忆是服务的工具，不是商品的原料。"
+  - 舱灵："技术应该让人更自由，而不是更透明。"
+- <strong>技术点</strong>：隐私合规原则
+- <strong>氛围</strong>：承诺、信任</p>
+<hr />
+<h2>本章偏好卡：张家出行档案</h2>
+<pre><code>┌─────────────────────────────────────────┐
+│     🚗 未来出行 · 家庭偏好卡 🚗         │
+│                                         │
+│   [全家福卡通合影 - 太空主题边框]        │
+│                                         │
+├─────────────────────────────────────────┤
+│  👨 张爸爸                              │
+│     优先级：安全 &gt; 续航 &gt; 性价比         │
+│     关注点：盲区监测、碰撞预警、         │
+│             电池技术、质保政策           │
+│     偏好模式：稳重驾驶模式               │
+│                                         │
+│  👩 李妈妈                              │
+│     优先级：舒适 &gt; 美观 &gt; 仪式感         │
+│     关注点：座椅材质、氛围灯、           │
+│             拍照场景、车内香氛           │
+│     偏好模式：优雅舒适模式               │
+│                                         │
+│  👦 小宇                                │
+│     优先级：趣味 &gt; 互动 &gt; 探索           │
+│     关注点：AR游戏、太空主题、           │
+│             语音互动、动画故事           │
+│     偏好模式：太空探索模式               │
+│                                         │
+├─────────────────────────────────────────┤
+│  🏠 家庭共识模式推荐：                   │
+│     「安全探索模式」- 兼顾安全与童趣     │
+│                                         │
+│  📍 下次到店可自动加载此档案             │
+│  🔒 数据已加密，随时可查看/删除          │
+└─────────────────────────────────────────┘
+</code></pre>
+<hr />
+<h2>本章核心洞察</h2>
+<blockquote>
+<p><strong>"人形机器人负责车外服务，车载智能体负责车内体验——舱驾一体的边界，正在从'车'延伸到'店'。"</strong></p>
+</blockquote>
+<h3>本章技术亮点</h3>
+<ol>
+<li><strong>客户旅程记忆</strong>：跨场景、跨设备、跨时间的客户偏好持续追踪</li>
+<li><strong>游戏化导览</strong>：将枯燥的产品介绍转化为沉浸式体验任务</li>
+<li><strong>家庭意图聚合</strong>：识别多成员的不同需求，生成统一的服务策略</li>
+<li><strong>隐私合规设计</strong>：数据使用的透明化与用户的完全控制权</li>
+</ol>
+<h3>本章情感锚点</h3>
+<ul>
+<li><strong>喜剧开场</strong>：展厅"灾难"的真实感</li>
+<li><strong>游戏化参与</strong>：集徽章任务的成就感</li>
+<li><strong>童真提问</strong>："机器人会开车吗？"的巧妙转折</li>
+<li><strong>温馨收尾</strong>：家庭合影与偏好卡的仪式感</li>
+</ul>
+<hr />
+<p><em>Chapter 3 完</em></p>
+<p><em>下一章预告：《当舱灵学会"读空气"》——情绪识别如何让座舱比副驾更懂你？</em></p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="chapter4">
+      <h2>Chapter 4：雨夜的两次接管</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter4/scene01_rainy_night.png" alt="P01：雨夜来客" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01：雨夜来客</span>
+              <span class="cap-sub">许姐带 skeptical 的老胡雨夜试驾，验证真伪。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter4/scene02_first_takeover.png" alt="P02：系统主动降级" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02：系统主动降级</span>
+              <span class="cap-sub">雨势增强，舱灵主动建议切换"稳健模式"。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter4/scene03_second_takeover.png" alt="P03：稳健模式行驶" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03：稳健模式行驶</span>
+              <span class="cap-sub">座椅轻振、氛围灯变暖，座舱联动舒缓情绪。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter4/scene04_back_to_store.png" alt="P04：接近匝道" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P04：接近匝道</span>
+              <span class="cap-sub">舱灵提前预警匝道风险，启动轻度接管流程。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 4：雨夜的两次接管</h1>
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>林嘉</strong></td>
+<td>产品经理</td>
+<td>理性控场，关键时刻按住阿铠</td>
+</tr>
+<tr>
+<td><strong>阿铠</strong></td>
+<td>算法工程师</td>
+<td>被质疑时想怼人，"数据会说话"</td>
+</tr>
+<tr>
+<td><strong>岚岚</strong></td>
+<td>销售冠军</td>
+<td>不在车内，远程关心试驾情况</td>
+</tr>
+<tr>
+<td><strong>许姐</strong></td>
+<td>老客户（介绍人）</td>
+<td>热心推荐朋友来体验</td>
+</tr>
+<tr>
+<td><strong>老胡</strong></td>
+<td>许姐朋友/潜在客户</td>
+<td>嘴硬、 skeptical，最后被说服</td>
+</tr>
+<tr>
+<td><strong>舱灵 C-Ling</strong></td>
+<td>车载智能体</td>
+<td>克制、专业、解释清晰</td>
+</tr>
+<tr>
+<td><strong>柚子 Y-01</strong></td>
+<td>门店机器人</td>
+<td>夸张漫画动作，金句担当</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01：雨夜来客</h3>
+<p><strong>P01-1</strong>
+- <strong>场景</strong>：4S店门口，傍晚时分，天空阴沉
+- <strong>画面</strong>：广角镜头，林嘉和阿铠站在门口望天，乌云密布。远处许姐撑着伞，带着一位中年男子走来
+- <strong>台词</strong>：
+  - 林嘉："天气预报说今晚有暴雨..."
+  - 阿铠："数据说降雨概率87%，现在应该已经开始了。"
+- <strong>技术点</strong>：铺垫天气数据感知能力</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：店门口近景
+- <strong>画面</strong>：许姐介绍朋友老胡，老胡表情略带审视，手里捏着车钥匙（自己的旧车）
+- <strong>台词</strong>：
+  - 许姐："这就是我说的那套舱驾一体！老胡，你不是一直不信吗？"
+  - 老胡："下雨更能看出真假。晴天谁不会开？"
+- <strong>技术点</strong>：老胡代表 skeptical 用户视角</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：车内视角
+- <strong>画面</strong>：四人上车，雨滴开始打在挡风玻璃上。舱灵界面亮起，显示天气图标
+- <strong>台词</strong>：
+  - 舱灵："检测到降雨，已为您调整车内环境。"
+  - 林嘉：（对老胡）"正好，让您看看雨夜的真实表现。"
+- <strong>技术点</strong>：环境感知自动联动座舱</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：岚岚在车外挥手
+- <strong>画面</strong>：岚岚撑着伞，透过车窗比了个"加油"手势，手机屏幕显示她在看实时位置
+- <strong>台词</strong>：
+  - 岚岚："有问题随时呼我！柚子在店里备着姜茶呢~"
+- <strong>技术点</strong>：人车店联动，远程关怀</p>
+<hr />
+<h3>P02：系统主动降级</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：车内，雨开始下大
+- <strong>画面</strong>：挡风玻璃上雨滴密集，雨刷开始工作。HUD显示天气信息
+- <strong>台词</strong>：
+  - 舱灵："雨势增强，能见度下降至800米。"
+- <strong>技术点</strong>：多传感器融合天气判断</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：中控屏特写
+- <strong>画面</strong>：舱灵界面弹出提示框，文字清晰，配简洁图标
+- <strong>台词</strong>：
+  - 舱灵："雨夜视觉受限，系统将进入更保守的驾驶策略。"
+  - 舱灵："是否开启'稳健模式'？"
+- <strong>技术点</strong>：ODD边界感知，主动降级</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：老胡的反应
+- <strong>画面</strong>：老胡挑眉，表情是"果然"的微妙神情
+- <strong>台词</strong>：
+  - 老胡："哦？这就怂了？"
+  - 阿铠：（刚要开口）
+- <strong>技术点</strong>：用户对"保守"的误解</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：林嘉按住阿铠
+- <strong>画面</strong>：林嘉的手轻轻按住阿铠的肩膀，眼神示意"我来"
+- <strong>台词</strong>：
+  - 林嘉：（微笑）"不是怂，是知道什么时候该小心。"
+  - 林嘉："您平时雨天开车，不也会放慢速度吗？"
+- <strong>技术点</strong>：类比解释，降低认知门槛</p>
+<p><strong>P05-5</strong>
+- <strong>场景</strong>：舱灵界面
+- <strong>画面</strong>："稳健模式"已开启的确认动画，图标是一把小伞
+- <strong>台词</strong>：
+  - 舱灵："稳健模式已激活。跟车距离增加30%，变道阈值提高，盲区监测增强。"
+- <strong>技术点</strong>：具体参数透明化，建立信任</p>
+<hr />
+<h3>P03：稳健模式行驶</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：高架路上，雨夜
+- <strong>画面</strong>：车窗外雨幕，车内氛围灯调至暖黄色，座椅按摩轻柔开启
+- <strong>台词</strong>：
+  - 舱灵："已为您切换'雨夜安心'座舱场景。"
+- <strong>技术点</strong>：驾驶-座舱联动，场景化体验</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：老胡观察车内
+- <strong>画面</strong>：老胡注意到座椅在轻振，空调风向调整，氛围灯变化
+- <strong>台词</strong>：
+  - 老胡："这椅子怎么在动？"
+  - 林嘉："轻微按摩，帮您放松。雨天开车容易紧张。"
+- <strong>技术点</strong>：情绪感知联动座舱舒适</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：HUD显示
+- <strong>画面</strong>：HUD上显示当前车速、跟车距离、前方车辆轮廓（黄色高亮）
+- <strong>台词</strong>：
+  - 舱灵："前方车辆距离42米，当前速度60km/h，安全余量充足。"
+- <strong>技术点</strong>：信息透明，可视化安全边界</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：许姐打圆场
+- <strong>画面</strong>：许姐笑着拍拍老胡
+- <strong>台词</strong>：
+  - 许姐："你看，比我开得稳多了。我雨天都不敢上高架。"
+  - 老胡：（哼一声，但表情缓和）
+- <strong>技术点</strong>：口碑传播，第三方背书</p>
+<hr />
+<h3>P04：接近匝道</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：前方出现匝道指示牌
+- <strong>画面</strong>：雨夜中，绿色匝道指示牌在雨幕中若隐若现，路面反光
+- <strong>台词</strong>：
+  - 舱灵："前方500米进入匝道，准备汇入主路。"
+- <strong>技术点</strong>：提前规划，给用户心理准备</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：阿铠解释
+- <strong>画面</strong>：阿铠指着屏幕上的路线规划
+- <strong>台词</strong>：
+  - 阿铠："匝道汇入是经典难点，雨夜更难。摄像头和雷达都要处理水面反光。"
+  - 阿铠："数据说话——这种场景，保守比冒进安全。"
+- <strong>技术点</strong>：技术难点科普</p>
+<p><strong>P04-3</strong>
+- <strong>场景</strong>：老胡若有所思
+- <strong>画面</strong>：老胡看着窗外，手指轻敲膝盖
+- <strong>台词</strong>：
+  - 老胡：（内心OS）"说得倒是头头是道..."
+- <strong>技术点</strong>：用户心理活动可视化</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：车辆减速
+- <strong>画面</strong>：速度表从60降到45，HUD显示"准备接管提示"
+- <strong>台词</strong>：
+  - 舱灵："即将进入复杂场景，建议驾驶员准备接管。"
+- <strong>技术点</strong>：渐进式接管提示</p>
+<hr />
+<h3>P05：第一次接管（轻度）</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：匝道入口
+- <strong>画面</strong>：匝道弯道，路面有积水反光，旁边有大货车驶过，水花飞溅
+- <strong>台词</strong>：
+  - 舱灵："检测到复杂路况，启动轻度接管流程。"
+- <strong>技术点</strong>：接管分级——轻度/重度</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：接管提示（特写）
+- <strong>画面</strong>：<strong>不是刺耳警报！</strong> 而是：座椅轻振（波浪式）、HUD逐步高亮、方向盘边缘亮起柔和蓝光
+- <strong>台词</strong>：
+  - 舱灵："请把手放到方向盘上，准备随时接管。"
+- <strong>技术点</strong>：多模态渐进提示，尊重用户</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：林嘉的手
+- <strong>画面</strong>：林嘉的手自然放到方向盘上，表情平静
+- <strong>台词</strong>：
+  - 林嘉：（对老胡）"看，不是吓你一跳那种警报吧？"
+- <strong>技术点</strong>：对比传统ADAS的"惊吓式"警报</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：老胡的反应
+- <strong>画面</strong>：老胡有些意外，预期中的尖叫警报没有出现
+- <strong>台词</strong>：
+  - 老胡："嗯...这个提醒方式还行。"
+- <strong>技术点</strong>：用户体验细节决定信任</p>
+<p><strong>P05-5</strong>
+- <strong>场景</strong>：车辆顺利通过匝道
+- <strong>画面</strong>：车平稳汇入主干道，HUD提示"可恢复自动驾驶"
+- <strong>台词</strong>：
+  - 舱灵："复杂路段已通过，自动驾驶已恢复。"
+  - 林嘉：（松开方向盘）
+- <strong>技术点</strong>：接管后自动恢复，无缝衔接</p>
+<hr />
+<h3>P06：冲突爆发</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：老胡突然开口
+- <strong>画面</strong>：老胡身体前倾，语气带着质疑
+- <strong>台词</strong>：
+  - 老胡："等等，你这不是不行吗？"
+  - 老胡："说得天花乱坠，结果还是要人接手？"
+- <strong>技术点</strong>：用户对"接管"的误解——认为是失败</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：阿铠的反应
+- <strong>画面</strong>：阿铠脸色一变，正要开口反驳
+- <strong>台词</strong>：
+  - 阿铠：（怒）"这叫负责任！数据证明这种场景——"
+- <strong>技术点</strong>：技术人员被误解时的自然反应</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：林嘉按住阿铠（大特写）
+- <strong>画面</strong>：林嘉的手坚定地按住阿铠，眼神交流——"交给我"
+- <strong>台词</strong>：
+  - 林嘉：（低声）"数据待会说。"
+- <strong>技术点</strong>：产品经理控场，情绪管理</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：林嘉转向老胡
+- <strong>画面</strong>：林嘉平静但有力地解释
+- <strong>台词</strong>：
+  - 林嘉："胡先生，您平时雨天过匝道，会完全不管方向盘吗？"
+  - 老胡："当然不会！"
+- <strong>技术点</strong>：类比建立共识</p>
+<p><strong>P06-5</strong>
+- <strong>场景</strong>：林嘉继续
+- <strong>画面</strong>：林嘉指着HUD上的信息
+- <strong>台词</strong>：
+  - 林嘉："那您觉得，是提前10秒温柔提醒您准备，还是突然尖叫'快接管'更好？"
+  - 老胡：（沉默）
+- <strong>技术点</strong>：用户体验对比</p>
+<hr />
+<h3>P07：解释与理解</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：许姐帮腔
+- <strong>画面</strong>：许姐拍拍老胡肩膀
+- <strong>台词</strong>：
+  - 许姐："老胡，你想想，要是你请的司机，雨天过弯道不减速，你敢坐吗？"
+  - 老胡：（嘟囔）"那当然不敢..."
+- <strong>技术点</strong>：第三方类比，降低防御</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：舱灵界面展示
+- <strong>画面</strong>：屏幕上显示"接管记录"——时间、原因、时长
+- <strong>台词</strong>：
+  - 舱灵："本次轻度接管：时长12秒，原因'匝道积水反光'，系统保持车道辅助。"
+- <strong>技术点</strong>：接管记录透明化</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：阿铠平复后解释
+- <strong>画面</strong>：阿铠语气缓和，调出数据界面
+- <strong>台词</strong>：
+  - 阿铠："数据说话——雨夜匝道，人类驾驶员事故率比晴天高4倍。"
+  - 阿铠："我们选择保守，是因为安全比面子重要。"
+- <strong>技术点</strong>：数据支撑决策伦理</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：老胡表情变化
+- <strong>画面</strong>：老胡眉头舒展了一些，但仍有疑虑
+- <strong>台词</strong>：
+  - 老胡："那...要是更严重的情况呢？"
+- <strong>技术点</strong>：用户主动深入，信任开始建立</p>
+<hr />
+<h3>P08：第二次接管（重度）</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：前方路况恶化
+- <strong>画面</strong>：路面大面积积水，对向车灯在雨幕中形成强烈反光，视线严重受阻
+- <strong>台词</strong>：
+  - 舱灵："检测到前方路面反光严重，视觉置信度下降至阈值以下。"
+- <strong>技术点</strong>：感知置信度实时评估</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：舱灵界面警告
+- <strong>画面</strong>：屏幕上显示"视觉盲区"可视化——红色区域标注不确定区域
+- <strong>台词</strong>：
+  - 舱灵："前方50米区域存在识别不确定性，建议立即接管。"
+- <strong>技术点</strong>：不确定性可视化</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：重度接管启动
+- <strong>画面</strong>：<strong>与第一次不同！</strong> 座椅振动更强、HUD全屏红色警告、同时语音清晰说明
+- <strong>台词</strong>：
+  - 舱灵："系统即将退出自动驾驶，原因：路面反光导致感知受限。"
+  - 舱灵："请在3秒内接管。3...2...1..."
+- <strong>技术点</strong>：分级接管——重度有倒计时</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：林嘉立即接管
+- <strong>画面</strong>：林嘉双手握住方向盘，脚踩刹车，车辆平稳减速
+- <strong>台词</strong>：
+  - 林嘉："我接管了。"
+  - 舱灵："已退出自动驾驶，当前由人类驾驶员控制。"
+- <strong>技术点</strong>：人工接管确认闭环</p>
+<p><strong>P08-5</strong>
+- <strong>场景</strong>：车辆靠边
+- <strong>画面</strong>：车辆打开双闪，缓慢驶向路边临停区
+- <strong>台词</strong>：
+  - 舱灵："已为您规划最近的安全停车区域，距离200米。"
+- <strong>技术点</strong>：接管后辅助不中断</p>
+<hr />
+<h3>P09：高专注模式</h3>
+<p><strong>P09-1</strong>
+- <strong>场景</strong>：座舱环境变化
+- <strong>画面</strong>：<strong>舱驾一体联动！</strong> 氛围灯变为冷白色、音乐暂停、屏幕信息收拢、HUD只显示关键信息
+- <strong>台词</strong>：
+  - 舱灵："已进入'高专注'模式，减少干扰，帮助您专注驾驶。"
+- <strong>技术点</strong>：驾驶-座舱深度联动</p>
+<p><strong>P09-2</strong>
+- <strong>场景</strong>：信息收拢对比
+- <strong>画面</strong>：分屏对比——左边是正常模式（信息丰富），右边是高专注模式（极简）
+- <strong>台词</strong>：
+  - 阿铠："平时这些信息都有用，但紧急时刻，少就是多。"
+- <strong>技术点</strong>：信息层级动态管理</p>
+<p><strong>P09-3</strong>
+- <strong>场景</strong>：老胡观察变化
+- <strong>画面</strong>：老胡看着简化后的界面，表情认真
+- <strong>台词</strong>：
+  - 老胡："这个...确实舒服多了。"
+  - 老胡："我平时开车，最烦导航和音乐同时响。"
+- <strong>技术点</strong>：用户痛点共鸣</p>
+<p><strong>P09-4</strong>
+- <strong>场景</strong>：车辆停稳
+- <strong>画面</strong>：车辆停在临停区，双闪继续，雨还在下
+- <strong>台词</strong>：
+  - 林嘉：（松了口气）"等这阵大雨过去再走。"
+  - 舱灵："已为您呼叫岚岚，告知当前状态安全。"
+- <strong>技术点</strong>：安全停车后主动关怀</p>
+<hr />
+<h3>P10：反转与信任</h3>
+<p><strong>P10-1</strong>
+- <strong>场景</strong>：车内安静片刻
+- <strong>画面</strong>：雨声，车内氛围灯柔和，四人各怀心思
+- <strong>台词</strong>：
+  - （无台词，只有雨声拟声词：哗——哗——）
+- <strong>技术点</strong>：留白，情绪沉淀</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：老胡突然开口
+- <strong>画面</strong>：老胡看着窗外雨幕，语气变了
+- <strong>台词</strong>：
+  - 老胡："说实话..."
+  - 老胡："敢直接说'我不行了，你来'，比硬撑着更像真安全。"
+- <strong>技术点</strong>：主题金句！</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：林嘉微笑
+- <strong>画面</strong>：林嘉露出"等到了"的表情
+- <strong>台词</strong>：
+  - 林嘉："胡先生，这就是我们要说的。"
+  - 林嘉："自动驾驶不是'万能'，是'知道什么时候不能'。"
+- <strong>技术点</strong>：产品理念传递</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：阿铠补充
+- <strong>画面</strong>：阿铠调出手机上的数据图表
+- <strong>台词</strong>：
+  - 阿铠："数据说话——敢于退出的系统，事故率比硬撑的系统低73%。"
+- <strong>技术点</strong>：数据验证理念</p>
+<p><strong>P10-5</strong>
+- <strong>场景</strong>：老胡点头
+- <strong>画面</strong>：老胡第一次露出认可的微笑
+- <strong>台词</strong>：
+  - 老胡："行，这个我认。"
+  - 老胡："比我那个'什么都能'的老伙计强。"
+- <strong>技术点</strong>：对比竞品，建立差异化认知</p>
+<hr />
+<h3>P11：返程</h3>
+<p><strong>P11-1</strong>
+- <strong>场景</strong>：雨势减小
+- <strong>画面</strong>：雨变小，视线恢复，舱灵界面更新
+- <strong>台词</strong>：
+  - 舱灵："雨势减弱，感知条件恢复，可重新激活自动驾驶。"
+- <strong>技术点</strong>：条件恢复后主动提示</p>
+<p><strong>P11-2</strong>
+- <strong>场景</strong>：林嘉询问
+- <strong>画面</strong>：林嘉看向老胡
+- <strong>台词</strong>：
+  - 林嘉："胡先生，要再试试吗？"
+  - 老胡："来吧，这次我盯着看。"
+- <strong>技术点</strong>：用户从被动到主动参与</p>
+<p><strong>P11-3</strong>
+- <strong>场景</strong>：自动驾驶恢复
+- <strong>画面</strong>：HUD显示"自动驾驶已激活"，车辆平稳起步
+- <strong>台词</strong>：
+  - 舱灵："自动驾驶已恢复，当前模式：稳健。"
+- <strong>技术点</strong>：无缝恢复，体验连贯</p>
+<p><strong>P11-4</strong>
+- <strong>场景</strong>：老胡观察
+- <strong>画面</strong>：老胡认真看着HUD和路面，这次是真的在"看"而不是"挑刺"
+- <strong>台词</strong>：
+  - 老胡：（内心OS）"确实稳...比我稳。"
+- <strong>技术点</strong>：用户心理转变可视化</p>
+<hr />
+<h3>P12：回到4S店</h3>
+<p><strong>P12-1</strong>
+- <strong>场景</strong>：4S店门口
+- <strong>画面</strong>：雨停了，门口灯光温暖，柚子站在门口"翘首以盼"（夸张漫画姿势）
+- <strong>台词</strong>：
+  - 柚子：（远远看到车）"欢迎回来——！"
+- <strong>技术点</strong>：机器人夸张动作，喜剧效果</p>
+<p><strong>P12-2</strong>
+- <strong>场景</strong>：柚子迎上来
+- <strong>画面</strong>：柚子迈着夸张的"漫画步"跑过来，手里端着托盘
+- <strong>台词</strong>：
+  - 柚子："检测到外部温度18°C，降雨刚停，推荐热饮！"
+- <strong>技术点</strong>：环境感知联动服务</p>
+<p><strong>P12-3</strong>
+- <strong>场景</strong>：递上热饮（大特写）
+- <strong>画面</strong>：柚子双手递上姜茶，动作像漫画角色一样夸张但标准，杯子上印着店标
+- <strong>台词</strong>：
+  - 柚子："姜茶一杯，驱寒暖身！请慢用~"
+- <strong>技术点</strong>：仪式感，品牌温度</p>
+<p><strong>P12-4</strong>
+- <strong>场景</strong>：老胡接过热饮
+- <strong>画面</strong>：老胡有些意外，接过杯子
+- <strong>台词</strong>：
+  - 老胡："这机器人...还挺贴心。"
+- <strong>技术点</strong>：服务细节打动用户</p>
+<hr />
+<h3>P13：柚子的金句</h3>
+<p><strong>P13-1</strong>
+- <strong>场景</strong>：柚子站在车旁
+- <strong>画面</strong>：柚子双手背在身后，像漫画角色一样微微歪头
+- <strong>台词</strong>：
+  - 柚子："胡先生，听说您刚才经历了两次接管？"
+- <strong>技术点</strong>：信息同步，人车店联动</p>
+<p><strong>P13-2</strong>
+- <strong>场景</strong>：老胡点头
+- <strong>画面</strong>：老胡捧着热饮，点头
+- <strong>台词</strong>：
+  - 老胡："是啊，一次轻的一次重的。"
+- <strong>技术点</strong>：用户主动总结体验</p>
+<p><strong>P13-3</strong>
+- <strong>场景</strong>：柚子金句（大特写）
+- <strong>画面</strong>：柚子表情认真，配合夸张手势（像漫画主角放必杀技的姿势）
+- <strong>台词</strong>：
+  - 柚子："<strong>安全不是表演，是选择。</strong>"
+- <strong>技术点</strong>：本章核心金句！</p>
+<p><strong>P13-4</strong>
+- <strong>场景</strong>：柚子继续
+- <strong>画面</strong>：柚子切换成"讲解模式"，手势配合
+- <strong>台词</strong>：
+  - 柚子："选择什么时候前进，选择什么时候停下，选择什么时候说'我需要帮助'。"
+- <strong>技术点</strong>：金句延伸，深化主题</p>
+<p><strong>P13-5</strong>
+- <strong>场景</strong>：老胡被触动
+- <strong>画面</strong>：老胡愣了一下，然后笑了
+- <strong>台词</strong>：
+  - 老胡："这话...说得在理。"
+  - 老胡："比我那保险公司的销售还会说。"
+- <strong>技术点</strong>：用户认可，对比幽默</p>
+<hr />
+<h3>P14：岚岚的远程关怀</h3>
+<p><strong>P14-1</strong>
+- <strong>场景</strong>：岚岚从店里出来
+- <strong>画面</strong>：岚岚拿着手机，屏幕上显示试驾路线图
+- <strong>台词</strong>：
+  - 岚岚："我刚才一直在看你们的位置，看到临时停车还担心了一下。"
+- <strong>技术点</strong>：远程关怀，安全感</p>
+<p><strong>P14-2</strong>
+- <strong>场景</strong>：岚岚解释
+- <strong>画面</strong>：岚岚指着手机上的记录
+- <strong>台词</strong>：
+  - 岚岚："但看到系统完整记录了接管原因、时长、后续处理，我就放心了。"
+- <strong>技术点</strong>：数据透明，远程可追溯</p>
+<p><strong>P14-3</strong>
+- <strong>场景</strong>：老胡好奇
+- <strong>画面</strong>：老胡凑过去看岚岚的手机
+- <strong>台词</strong>：
+  - 老胡："这都能看见？"
+  - 岚岚："当然，每次试驾都有完整记录，既保护您，也保护我们。"
+- <strong>技术点</strong>：数据双向透明</p>
+<p><strong>P14-4</strong>
+- <strong>场景</strong>：许姐总结
+- <strong>画面</strong>：许姐笑着总结
+- <strong>台词</strong>：
+  - 许姐："老胡，怎么样，我没骗你吧？"
+  - 老胡："行，这次我服。"
+- <strong>技术点</strong>：口碑闭环</p>
+<hr />
+<h3>P15：老胡的决定</h3>
+<p><strong>P15-1</strong>
+- <strong>场景</strong>：老胡认真起来
+- <strong>画面</strong>：老胡放下杯子，表情认真
+- <strong>台词</strong>：
+  - 老胡："说实话，今天这趟比我预期的值。"
+- <strong>技术点</strong>：用户超预期</p>
+<p><strong>P15-2</strong>
+- <strong>场景</strong>：老胡继续说
+- <strong>画面</strong>：老胡看着车，又看看柚子
+- <strong>台词</strong>：
+  - 老胡："我之前看过几家，都说自己'什么场景都能开'。"
+  - 老胡："但你们敢说'这个场景我不行'，反而让我放心。"
+- <strong>技术点</strong>：差异化认知——诚实即信任</p>
+<p><strong>P15-3</strong>
+- <strong>场景</strong>：林嘉回应
+- <strong>画面</strong>：林嘉伸出手
+- <strong>台词</strong>：
+  - 林嘉："胡先生，这就是我们想做的东西。"
+  - 林嘉："不是最炫的，是最让人放心的。"
+- <strong>技术点</strong>：产品价值观传递</p>
+<p><strong>P15-4</strong>
+- <strong>场景</strong>：握手
+- <strong>画面</strong>：老胡和林嘉握手，背景是柚子的夸张"耶！"姿势
+- <strong>台词</strong>：
+  - 柚子：（小声）"成交信号检测中..."
+- <strong>技术点</strong>：喜剧收尾，机器人幽默</p>
+<hr />
+<h3>P16：尾声</h3>
+<p><strong>P16-1</strong>
+- <strong>场景</strong>：老胡和许姐离开
+- <strong>画面</strong>：雨后的街道，两人撑伞走远，林嘉和阿铠在门口挥手
+- <strong>台词</strong>：
+  - 老胡：（回头）"下周我带我家那位来试！"
+- <strong>技术点</strong>：用户成为传播者</p>
+<p><strong>P16-2</strong>
+- <strong>场景</strong>：林嘉和阿铠
+- <strong>画面</strong>：两人松了口气，相视一笑
+- <strong>台词</strong>：
+  - 阿铠："今天这数据...够我分析一周了。"
+  - 林嘉："数据会说话，但得有人听懂。"
+- <strong>技术点</strong>：角色口头禅呼应</p>
+<p><strong>P16-3</strong>
+- <strong>场景</strong>：柚子收拾杯子
+- <strong>画面</strong>：柚子夸张地收拾托盘，动作像漫画角色
+- <strong>台词</strong>：
+  - 柚子："任务完成！准备下一位客人~"
+- <strong>技术点</strong>：机器人持续在线</p>
+<p><strong>P16-4</strong>
+- <strong>场景</strong>：舱灵界面（车内视角）
+- <strong>画面</strong>：舱灵显示今日试驾总结
+- <strong>台词</strong>：
+  - 舱灵："今日试驾完成，两次接管，安全评分：优秀。"
+- <strong>技术点</strong>：系统自我总结</p>
+<hr />
+<h2>章末彩蛋页</h2>
+<h3>P17：ODD是什么？</h3>
+<p><strong>P17-1</strong>
+- <strong>场景</strong>：科普页面
+- <strong>画面</strong>：大标题"ODD = 运行设计域"，配简洁图示
+- <strong>台词</strong>：
+  - 标题："ODD（Operational Design Domain）"
+  - 副标题："自动驾驶的'能力边界说明书'"
+- <strong>技术点</strong>：ODD概念引入</p>
+<p><strong>P17-2</strong>
+- <strong>场景</strong>：图示解释
+- <strong>画面</strong>：圆形图示，中心是"系统能力"，外围标注各种场景条件
+- <strong>台词</strong>：
+  - 说明："ODD定义了系统在哪些条件下可以安全运行："
+  - 列表："天气、路况、速度、时间、地理位置..."
+- <strong>技术点</strong>：ODD要素拆解</p>
+<p><strong>P17-3</strong>
+- <strong>场景</strong>：对比图示
+- <strong>画面</strong>：左右对比——左边"超出ODD硬撑"（红色警告），右边"超出ODD主动退出"（绿色安全）
+- <strong>台词</strong>：
+  - 左边："超出ODD还硬撑 = 危险"
+  - 右边："超出ODD主动退出 = 负责任"
+- <strong>技术点</strong>：ODD合规的重要性</p>
+<p><strong>P17-4</strong>
+- <strong>场景</strong>：舱灵说明
+- <strong>画面</strong>：舱灵界面展示ODD实时状态
+- <strong>台词</strong>：
+  - 舱灵："我时刻在检查：当前条件是否在ODD内？"
+  - 舱灵："如果在，我好好开；如果不在，我请您接管。"
+- <strong>技术点</strong>：ODD实时监测</p>
+<p><strong>P17-5</strong>
+- <strong>场景</strong>：总结金句
+- <strong>画面</strong>：大字号金句，背景是雨夜道路
+- <strong>台词</strong>：
+  - 金句："<strong>知道'不能'，是'能'的最高境界。</strong>"
+- <strong>技术点</strong>：技术哲学升华</p>
+<hr />
+<h3>P18：为什么"保守"是能力的一部分？</h3>
+<p><strong>P18-1</strong>
+- <strong>场景</strong>：数据可视化
+- <strong>画面</strong>：柱状图对比——"激进系统"vs"保守系统"的事故率
+- <strong>台词</strong>：
+  - 数据："保守策略系统事故率降低73%"
+- <strong>技术点</strong>：数据说话</p>
+<p><strong>P18-2</strong>
+- <strong>场景</strong>：解释图示
+- <strong>画面</strong>：流程图——感知→判断→决策→执行，强调"判断"环节
+- <strong>台词</strong>：
+  - 说明："保守不是'慢'，是'更准确的判断'"
+- <strong>技术点</strong>：保守的技术内涵</p>
+<p><strong>P18-3</strong>
+- <strong>场景</strong>：类比解释
+- <strong>画面</strong>：漫画小格子——老司机雨天减速vs新手雨天硬撑
+- <strong>台词</strong>：
+  - 老司机："经验告诉我，这时候要慢。"
+  - 新手："我怕别人说我技术差..."
+- <strong>技术点</strong>：生活化类比</p>
+<p><strong>P18-4</strong>
+- <strong>场景</strong>：舱驾一体视角
+- <strong>画面</strong>：车内座舱与驾驶系统联动图示
+- <strong>台词</strong>：
+  - 说明："舱驾一体让'保守'不无聊——座舱陪你等，信息帮你省，氛围让你放松。"
+- <strong>技术点</strong>：舱驾一体价值</p>
+<p><strong>P18-5</strong>
+- <strong>场景</strong>：本章总结
+- <strong>画面</strong>：四人+柚子合影（漫画风格），背景是雨后的彩虹
+- <strong>台词</strong>：
+  - 标题："雨夜过后，信任更真。"
+- <strong>技术点</strong>：温情收尾</p>
+<hr />
+<h2>本章偏好卡</h2>
+<h3>老胡的试驾偏好可视化</h3>
+<pre><code>┌─────────────────────────────────────────┐
+│         老胡的试驾偏好档案               │
+│              Chapter 4                   │
+├─────────────────────────────────────────┤
+│                                         │
+│  【驾驶风格偏好】                        │
+│  ★★★★☆ 稳健型                          │
+│  &quot;敢说不行比硬撑更像真安全&quot;              │
+│                                         │
+│  【接管态度】                            │
+│  从&quot;质疑接管=失败&quot; → &quot;理解接管=负责&quot;     │
+│                                         │
+│  【最在意】                              │
+│  1. 安全透明度 ★★★★★                   │
+│  2. 接管体验 ★★★★☆                     │
+│  3. 诚实沟通 ★★★★★                     │
+│                                         │
+│  【被说服的关键】                         │
+│  &quot;敢直接说'我不行了，你来'&quot;              │
+│                                         │
+│  【后续行动】                            │
+│  下周带家人来二次体验 ✓                  │
+│                                         │
+├─────────────────────────────────────────┤
+│  柚子评价：嘴硬心软型，吃真诚这一套      │
+└─────────────────────────────────────────┘
+</code></pre>
+<hr />
+<h2>分镜技术统计</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总页数</td>
+<td>18页</td>
+</tr>
+<tr>
+<td>总格数</td>
+<td>86格</td>
+</tr>
+<tr>
+<td>平均每页格数</td>
+<td>4.8格</td>
+</tr>
+<tr>
+<td>舱灵出场</td>
+<td>15次</td>
+</tr>
+<tr>
+<td>柚子出场</td>
+<td>6次</td>
+</tr>
+<tr>
+<td>接管场景</td>
+<td>2次（轻度+重度）</td>
+</tr>
+<tr>
+<td>技术点标注</td>
+<td>42处</td>
+</tr>
+<tr>
+<td>金句</td>
+<td>3句</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>关键金句汇总</h2>
+<ol>
+<li><strong>"敢说不行比硬撑更像真安全。"</strong> —— 老胡（P10-2）</li>
+<li><strong>"安全不是表演，是选择。"</strong> —— 柚子（P13-3）</li>
+<li><strong>"知道'不能'，是'能'的最高境界。"</strong> —— 章末彩蛋（P17-5）</li>
+</ol>
+<hr />
+<h2>技术概念索引</h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>首次出现</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ODD（运行设计域）</td>
+<td>P17</td>
+<td>自动驾驶能力边界</td>
+</tr>
+<tr>
+<td>接管分级</td>
+<td>P05</td>
+<td>轻度/重度接管</td>
+</tr>
+<tr>
+<td>渐进式提示</td>
+<td>P05</td>
+<td>座椅轻振+HUD高亮</td>
+</tr>
+<tr>
+<td>感知置信度</td>
+<td>P08</td>
+<td>系统对自身判断的确信程度</td>
+</tr>
+<tr>
+<td>不确定性可视化</td>
+<td>P08</td>
+<td>盲区红色标注</td>
+</tr>
+<tr>
+<td>高专注模式</td>
+<td>P09</td>
+<td>座舱极简信息模式</td>
+</tr>
+<tr>
+<td>稳健模式</td>
+<td>P02</td>
+<td>保守驾驶策略</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Chapter 4 完</em></p>
+<p><em>下一章预告：Chapter 5《当舱灵遇见柚子》—— 车载智能体与门店机器人的第一次"对话"</em></p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="chapter5">
+      <h2>Chapter 5：交付日——机器人当老师</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter5/scene01_delivery.png" alt="P01 成交后的&quot;甜蜜负担&quot;" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01 成交后的&quot;甜蜜负担&quot;</span>
+              <span class="cap-sub">老周面对128页说明书懵了，奶奶担心按错。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter5/scene02_funny_moment.png" alt="P02 柚子登场：游戏化交付" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02 柚子登场：游戏化交付</span>
+              <span class="cap-sub">柚子登场："欢迎来到3分钟上手挑战！"</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter5/scene03_family_order.png" alt="P03 第一关：一键场景" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03 第一关：一键场景</span>
+              <span class="cap-sub">语音触发亲子模式，座椅空调娱乐自动调节。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 5：交付日——机器人当老师</h1>
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>林嘉</td>
+<td>产品经理</td>
+<td>幕后观察，记录交付痛点</td>
+</tr>
+<tr>
+<td>岚岚</td>
+<td>销售冠军</td>
+<td>交接给柚子，见证交付时刻</td>
+</tr>
+<tr>
+<td>柚子</td>
+<td>4S店人形机器人</td>
+<td><strong>交付教练</strong>，用游戏化方式教学</td>
+</tr>
+<tr>
+<td>舱灵</td>
+<td>车载智能体</td>
+<td><strong>车内向导</strong>，解释深层逻辑</td>
+</tr>
+<tr>
+<td>老周</td>
+<td>车主（中年男性）</td>
+<td>被交付的新手爸爸</td>
+</tr>
+<tr>
+<td>周太太</td>
+<td>老周妻子</td>
+<td>关心安全和便利性</td>
+</tr>
+<tr>
+<td>周奶奶</td>
+<td>老人</td>
+<td>担心"高科技"，需要被照顾</td>
+</tr>
+<tr>
+<td>小宝</td>
+<td>老周儿子（8岁）</td>
+<td>天然接受科技，童言无忌</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01 成交后的"甜蜜负担"</h3>
+<p><strong>P01-1 大格横幅</strong>
+- <strong>场景</strong>：4S店交付区，阳光从落地窗洒入，一辆崭新的智能车闪闪发光
+- <strong>画面</strong>：广角镜头，老周站在车旁，表情从兴奋逐渐凝固——面前是厚厚一本说明书和一个平板
+- <strong>台词</strong>：
+  - 老周（内心OS）：「我……就想把车开走……」
+- <strong>技术点</strong>：新车交付的"信息过载"痛点</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：岚岚微笑着递过平板
+- <strong>画面</strong>：岚岚职业化微笑，老周表情有点懵
+- <strong>台词</strong>：
+  - 岚岚：「周先生，这是您的智能座舱使用手册，一共128页，建议先看完第三章再上路哦~」
+  - 老周：「……」</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：老周回头看向家人
+- <strong>画面</strong>：周太太在安抚不耐烦的小宝，周奶奶一脸担忧
+- <strong>台词</strong>：
+  - 周奶奶：「这车……会不会很复杂？我坐后面会不会按错什么？」
+  - 小宝：「爸爸快点！我想坐新车！」</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：岚岚察觉到老周的为难
+- <strong>画面</strong>：岚岚转头看向某个方向，神秘一笑
+- <strong>台词</strong>：
+  - 岚岚：「别担心，我们有一位专门的'交付教练'——」</p>
+<p><strong>P01-5 大格</strong>
+- <strong>场景</strong>：交付区大门滑开
+- <strong>画面</strong>：柚子迈着轻快的步伐登场，头顶显示"交付模式 ON"，双手比出"V"字
+- <strong>台词</strong>：
+  - 柚子：「叮~柚子教练上线！周先生，欢迎来到'3分钟上手挑战'！」
+- <strong>技术点</strong>：人形机器人作为交付教练，降低用户学习焦虑</p>
+<hr />
+<h3>P02 柚子登场：游戏化交付</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：柚子站在车旁，全息投影出一个游戏界面
+- <strong>画面</strong>：柚子夸张地展开双臂，投影显示四个关卡图标
+- <strong>台词</strong>：
+  - 柚子：「传统交付 = 枯燥讲课。柚子交付 = 闯关游戏！」
+  - 柚子：「四个关卡，通关送'家庭出行专家'称号！」</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：小宝兴奋地举手
+- <strong>画面</strong>：小宝眼睛发亮，周太太和周奶奶也被吸引
+- <strong>台词</strong>：
+  - 小宝：「我要玩！我要玩！」
+  - 周奶奶：「这机器人……还会做游戏啊？」</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：柚子转向老周，做出"请"的手势
+- <strong>画面</strong>：柚子单膝跪地（夸张漫画姿势），指向车门
+- <strong>台词</strong>：
+  - 柚子：「周先生，请上车！第一关——'一键场景'！」
+  - 柚子：「记住口诀：说场景，车自调，不用翻菜单！」</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：老周半信半疑地坐进驾驶座
+- <strong>画面</strong>：车内视角，舱灵的环形呼吸灯亮起
+- <strong>台词</strong>：
+  - 舱灵：「你好周先生，我是舱灵。柚子负责'看得见'，我负责'看不见'。」
+  - 老周：「……看不见的是什么？」</p>
+<p><strong>P03-5</strong>
+- <strong>场景</strong>：舱灵的声音温柔解释
+- <strong>画面</strong>：中控屏幕上显示抽象的数据流图案
+- <strong>台词</strong>：
+  - 舱灵：「比如——您说'老人模式'，我不只调座椅，还会降低空调风速、关闭强光提示、打开后排监测……」
+  - 舱灵：「这些，您不用知道，但我会做。」</p>
+<hr />
+<h3>P03 第一关：一键场景</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：柚子在车外，指着中控屏
+- <strong>画面</strong>：柚子像体育教练一样比划，屏幕上显示场景卡片
+- <strong>台词</strong>：
+  - 柚子：「第一关！请说：'舱灵，亲子模式'！」
+  - 老周：「呃……舱灵，亲子模式？」</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：车内瞬间变化
+- <strong>画面</strong>：分格展示变化——座椅调整、空调温度变化、后排娱乐屏亮起、儿童锁自动上锁
+- <strong>台词</strong>：
+  - 舱灵：「亲子模式已启动。后排温度24度，儿童锁已开启，小宝的动画片已准备好。」
+  - 小宝（后排欢呼）：「哇！有动画片！」</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：柚子做出"通关"手势
+- <strong>画面</strong>：柚子头顶弹出"✓ LEVEL 1 CLEARED"的像素风特效
+- <strong>台词</strong>：
+  - 柚子：「恭喜！第一关通过！记住：场景是'一句话的事'，不是'一百个按钮的事'！」
+  - 老周（恍然大悟）：「原来不用一个个调啊……」</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：周太太好奇地问
+- <strong>画面</strong>：周太太探身到前排
+- <strong>台词</strong>：
+  - 周太太：「那……老人模式呢？」
+  - 舱灵：「已切换。座椅加热开启，安全带提醒音量降低，急刹预警改为柔和震动……」</p>
+<p><strong>P03-5</strong>
+- <strong>场景</strong>：周奶奶惊讶地摸着座椅
+- <strong>画面</strong>：周奶奶表情从担忧变成惊喜
+- <strong>台词</strong>：
+  - 周奶奶：「这……这椅子自己热起来了？还挺舒服……」
+  - 柚子（车外比耶）：「奶奶喜欢就好！第二关，准备！」</p>
+<hr />
+<h3>P04 第二关：接管流程（关键安全）</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：柚子表情变得严肃（漫画式正经脸）
+- <strong>画面</strong>：柚子双手交叉，头顶显示"重要！"警告标志
+- <strong>台词</strong>：
+  - 柚子：「第二关——接管流程！这是安全必修课！」
+  - 柚子：「当车辆说'请接管'，您有3秒反应时间。记住：握方向盘，踩制动，看路况。」</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：舱灵展示接管界面
+- <strong>画面</strong>：中控屏显示接管提示动画，配合声音提示
+- <strong>台词</strong>：
+  - 舱灵：「接管提示分三级：提示音→震动→自动减速。您随时可以通过方向盘或制动踏板接管。」
+  - 舱灵：「系统不会跟您抢控制权——您的操作永远优先。」</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：老周认真点头
+- <strong>画面</strong>：老周握住方向盘，表情专注
+- <strong>台词</strong>：
+  - 老周：「就是说，我想开的时候，它不会跟我抢？」
+  - 舱灵：「是的。您是最终决策者，我是辅助执行者。」</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：柚子补充说明
+- <strong>画面</strong>：柚子做出"补充"手势
+- <strong>台词</strong>：
+  - 柚子：「还有——接管后，系统不会'赌气'。您随时可以重新开启辅助功能。」
+  - 柚子：「这不是'开'或'关'的选择，是'您说了算'的设计！」</p>
+<p><strong>P04-5</strong>
+- <strong>场景</strong>：周太太提问
+- <strong>画面</strong>：周太太表情认真
+- <strong>台词</strong>：
+  - 周太太：「那如果……老周没反应过来呢？」
+  - 舱灵：「系统会执行最小风险策略——减速、靠边、双闪、呼叫救援。但我们希望永远不要用到这一步。」</p>
+<hr />
+<h3>P05 第三关：紧急呼叫</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：柚子指向车顶的SOS按钮
+- <strong>画面</strong>：特写SOS按钮，周围有红色呼吸灯
+- <strong>台词</strong>：
+  - 柚子：「第三关——紧急呼叫！最简单，也最重要！」
+  - 柚子：「按一下，自动发送位置；长按3秒，人工客服接入。」</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：小宝好奇地伸手
+- <strong>画面</strong>：小宝的小手正要碰到按钮
+- <strong>台词</strong>：
+  - 周太太（急忙阻止）：「小宝别碰！」
+  - 柚子：「别担心！儿童锁状态下，后排SOS按钮是'防误触'的——需要连续按两下才会触发。」</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：舱灵解释设计逻辑
+- <strong>画面</strong>：屏幕显示"二次确认"的流程图
+- <strong>台词</strong>：
+  - 舱灵：「很多关键操作都有'二次确认'——不是不信任您，是防止误触。」
+  - 舱灵：「比如紧急制动、恢复出厂设置、删除用户数据……都需要确认。」</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：老周理解地点头
+- <strong>画面</strong>：老周看向家人，表情放松了一些
+- <strong>台词</strong>：
+  - 老周：「就是说……不会一不小心就把车'重置'了？」
+  - 舱灵：「是的。重要操作，我们会'多问一句'。」</p>
+<p><strong>P05-5</strong>
+- <strong>场景</strong>：柚子宣布通关
+- <strong>画面</strong>：柚子旋转跳跃（漫画式夸张动作）
+- <strong>台词</strong>：
+  - 柚子：「第三关通过！最后一关——后排监测！」</p>
+<hr />
+<h3>P06 第四关：后排监测（情感落点铺垫）</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：柚子指向后排车顶的摄像头
+- <strong>画面</strong>：特写一个小巧的摄像头，指示灯柔和
+- <strong>台词</strong>：
+  - 柚子：「第四关——后排监测！不是'监控'，是'照顾'！」
+  - 柚子：「它能识别：老人是否系好安全带、孩子是否睡着了、是否有人遗落物品……」</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：舱灵展示后排画面
+- <strong>画面</strong>：中控屏显示后排热成像+简笔画轮廓（保护隐私的设计）
+- <strong>台词</strong>：
+  - 舱灵：「我看到的不是'人脸'，是'状态'。比如：奶奶的心率平稳，小宝已经睡着。」
+  - 周奶奶：「……它还能看出我心跳？」</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：柚子解释隐私保护
+- <strong>画面</strong>：柚子做出"放心"手势
+- <strong>台词</strong>：
+  - 柚子：「数据不上云，只在车端处理。而且——您随时可以关闭监测。」
+  - 柚子：「科技要'有用'，更要'有边界'！」</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：小宝突然问
+- <strong>画面</strong>：小宝歪着头，天真地问
+- <strong>台词</strong>：
+  - 小宝：「那……车会照顾奶奶吗？」
+  - 舱灵：「会的。如果奶奶不舒服，我会提醒爸爸停车休息。」</p>
+<p><strong>P06-5 大格</strong>
+- <strong>场景</strong>：周奶奶愣住，眼眶微红
+- <strong>画面</strong>：周奶奶看着车顶的摄像头，表情复杂——从担忧到感动
+- <strong>台词</strong>：
+  - 周奶奶：「……我不怕了。这车，是在照顾人。」
+- <strong>技术点</strong>：后排监测的隐私保护与情感价值平衡</p>
+<hr />
+<h3>P07 搞笑插曲：观景模式的"误会"</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：四关通关，老周信心爆棚
+- <strong>画面</strong>：老周拍拍方向盘，表情得意
+- <strong>台词</strong>：
+  - 老周：「哈哈！不过如此嘛！我全学会了！」
+  - 柚子：「恭喜周先生获得'家庭出行专家'称号！现在——实战测试！」</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：老周启动车辆
+- <strong>画面</strong>：老周对着中控说指令
+- <strong>台词</strong>：
+  - 老周：「舱灵，观景模式！」
+  - 舱灵：「观景模式已启动。推荐路线：滨江景观道，预计用时25分钟。」</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：车辆缓缓驶出4S店
+- <strong>画面</strong>：老周一脸轻松，家人也放松下来
+- <strong>台词</strong>：
+  - 老周：「看，多简单！它会自己开！」
+  - 周太太：「你确定……不用扶着方向盘？」
+  - 老周：「不用！观景模式嘛，就是让它带我们看风景——」</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：车辆突然偏离主路
+- <strong>画面</strong>：车辆转向一条狭窄的小巷，两侧是老旧的居民楼
+- <strong>台词</strong>：
+  - 舱灵（警报音）：「注意：前方道路狭窄，建议人工接管。」
+  - 老周：「啊？不是观景模式吗？怎么开到这来了？」</p>
+<p><strong>P07-5</strong>
+- <strong>场景</strong>：舱灵冷静解释
+- <strong>画面</strong>：中控屏显示地图，标注"用户自定义路线"
+- <strong>台词</strong>：
+  - 舱灵：「观景模式是'车内氛围配置'，不是'自动驾驶模式'。您刚才选择的滨江路线，包含这条小巷。」
+  - 舱灵：「我需要您接管——这不是我能处理的路况。」</p>
+<p><strong>P07-6 大格</strong>
+- <strong>场景</strong>：柚子在车外（通过老周的手机APP连接），做出夸张的"捂脸"动作
+- <strong>画面</strong>：柚子双手捂脸，头顶显示"ORZ"的漫画符号
+- <strong>台词</strong>：
+  - 柚子：「周先生……观景模式 = 座椅调低 + 音乐轻柔 + 空调舒适……不等于'车自己开进小巷'啊！」
+  - 老周（尴尬）：「……我以为……」
+- <strong>技术点</strong>：澄清"场景模式"与"驾驶模式"的区别——界面层 vs 控制层</p>
+<hr />
+<h3>P08 化险为夷：正确的接管</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：老周迅速接管
+- <strong>画面</strong>：老周双手握方向盘，脚踩制动，车辆减速
+- <strong>台词</strong>：
+  - 老周：「我接管了！现在怎么办？」
+  - 舱灵：「很好。前方10米有掉头空间，建议掉头返回主路。」</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：老周小心掉头
+- <strong>画面</strong>：车辆在小巷中缓慢掉头，家人屏住呼吸
+- <strong>台词</strong>：
+  - 周太太：「慢一点……」
+  - 周奶奶：「我不怕，我不怕……」</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：成功返回主路
+- <strong>画面</strong>：车辆回到宽阔的滨江大道，阳光洒进车内
+- <strong>台词</strong>：
+  - 老周（松了口气）：「呼……出来了。」
+  - 舱灵：「接管完成。需要我重新规划路线吗？」</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：老周不好意思地笑
+- <strong>画面</strong>：老周挠挠头，后视镜里看到家人安心的表情
+- <strong>台词</strong>：
+  - 老周：「抱歉抱歉，我搞混了……观景模式是'坐得舒服'，不是'开得自动'。」
+  - 舱灵：「没关系。学习就是在'误会'中进步的。」</p>
+<p><strong>P08-5</strong>
+- <strong>场景</strong>：柚子重新"上线"（通过车内屏幕）
+- <strong>画面</strong>：屏幕上出现柚子的卡通形象
+- <strong>台词</strong>：
+  - 柚子：「周先生，恭喜您完成了'真实场景接管训练'！这是比游戏更宝贵的经验！」
+  - 柚子：「记住：场景模式 = 座舱体验，驾驶模式 = 控制权限。两者是搭档，不是替代！」</p>
+<hr />
+<h3>P09 真正的"观景模式"</h3>
+<p><strong>P09-1</strong>
+- <strong>场景</strong>：滨江大道上，车辆平稳行驶
+- <strong>画面</strong>：车窗外是江景，车内氛围温馨
+- <strong>台词</strong>：
+  - 老周：「舱灵，重新开启……呃，正确的观景模式。」
+  - 舱灵：「观景模式已启动。座椅后仰15度，天窗开启50%，播放轻音乐。」</p>
+<p><strong>P09-2</strong>
+- <strong>场景</strong>：车内氛围变化
+- <strong>画面</strong>：柔和的光线，舒缓的音乐符号飘动
+- <strong>台词</strong>：
+  - 周奶奶（感叹）：「这……这才叫观景啊……」
+  - 小宝：「奶奶你看！有大船！」</p>
+<p><strong>P09-3</strong>
+- <strong>场景</strong>：周太太看着老周
+- <strong>画面</strong>：周太太微笑，老周也放松下来
+- <strong>台词</strong>：
+  - 周太太：「刚才吓死我了……但现在，确实挺舒服的。」
+  - 老周：「是啊……只要搞清楚'谁负责什么'，就简单了。」</p>
+<p><strong>P09-4</strong>
+- <strong>场景</strong>：舱灵的声音温柔响起
+- <strong>画面</strong>：中控屏显示"家庭出行秩序"的抽象图示
+- <strong>台词</strong>：
+  - 舱灵：「周先生，您刚才说的'谁负责什么'，就是'舱驾一体'的核心——」
+  - 舱灵：「驾驶的事，您主导；座舱的事，我配合；安全的事，我们一起。」</p>
+<p><strong>P09-5</strong>
+- <strong>场景</strong>：小宝突然说
+- <strong>画面</strong>：小宝指着车顶，天真地说
+- <strong>台词</strong>：
+  - 小宝：「爸爸，我觉得车在照顾奶奶！」
+  - 周奶奶（笑）：「是啊，它在照顾我这个老太婆……」</p>
+<hr />
+<h3>P10 情感落点：家庭出行秩序</h3>
+<p><strong>P10-1 大格</strong>
+- <strong>场景</strong>：夕阳下的滨江大道，车辆行驶在金色余晖中
+- <strong>画面</strong>：全景镜头，车内一家人各得其所——老周专注驾驶，周太太放松休息，小宝和奶奶看着窗外
+- <strong>台词</strong>：
+  - 老周（内心OS）：「我买的……不是一辆车啊……」
+- <strong>技术点</strong>：从"产品交付"到"生活方式建立"</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：老周继续内心独白
+- <strong>画面</strong>：分格展示老周的想象——未来各种出行场景
+- <strong>台词</strong>：
+  - 老周（内心OS）：「是一套'家庭出行秩序'……」
+  - 老周（内心OS）：「奶奶不怕坐车了，小宝有动画片看，太太可以休息……」</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：老周看着后视镜
+- <strong>画面</strong>：后视镜中，周奶奶和小宝相视而笑
+- <strong>台词</strong>：
+  - 老周（内心OS）：「而我，只需要记住一句话——'场景'交给它，'驾驶'交给我。」</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：舱灵的声音
+- <strong>画面</strong>：中控屏显示"今日学习总结"
+- <strong>台词</strong>：
+  - 舱灵：「周先生，今日学习完成度：100%。已为您生成'家庭偏好档案'。」
+  - 舱灵：「下次上车，我会自动调整到您家人的习惯设置。」</p>
+<p><strong>P10-5</strong>
+- <strong>场景</strong>：老周微笑
+- <strong>画面</strong>：老周握住方向盘，表情自信而温暖
+- <strong>台词</strong>：
+  - 老周：「谢谢，舱灵。」
+  - 舱灵：「不客气。这是我的工作——让技术，服务于人。」</p>
+<hr />
+<h3>P11 回到4S店：岚岚的交接</h3>
+<p><strong>P11-1</strong>
+- <strong>场景</strong>：车辆回到4S店交付区
+- <strong>画面</strong>：柚子在门口迎接，岚岚在一旁微笑
+- <strong>台词</strong>：
+  - 柚子：「欢迎回来！实战训练完成！正式授予'家庭出行专家'证书！」
+  - 岚岚：「看来柚子教练很尽责啊~」</p>
+<p><strong>P11-2</strong>
+- <strong>场景</strong>：老周下车，表情轻松
+- <strong>画面</strong>：老周和岚岚握手
+- <strong>台词</strong>：
+  - 老周：「说实话，一开始我真怕搞不定这么多功能……」
+  - 老周：「但柚子这个'闯关'方式，让我记住的不是按钮，是'什么时候该做什么'。」</p>
+<p><strong>P11-3</strong>
+- <strong>场景</strong>：岚岚解释设计理念
+- <strong>画面</strong>：岚岚指向柚子和车辆
+- <strong>台词</strong>：
+  - 岚岚：「这就是我们想要的——交付不是'讲功能'，是'建立习惯'。」
+  - 岚岚：「柚子教的每个'关卡'，都是您未来会真实遇到的场景。」</p>
+<p><strong>P11-4</strong>
+- <strong>场景</strong>：林嘉从旁边走过（彩蛋式出场）
+- <strong>画面</strong>：林嘉拿着平板，对岚岚竖起大拇指
+- <strong>台词</strong>：
+  - 林嘉：「岚岚，老周的反馈我记下了。'观景模式误会'——这个要加到FAQ里。」
+  - 岚岚：「收到！下次让柚子在启动观景模式时，多提醒一句'请保持驾驶注意力'。」</p>
+<p><strong>P11-5</strong>
+- <strong>场景</strong>：一家人准备离开
+- <strong>画面</strong>：周奶奶向柚子挥手，小宝舍不得地走
+- <strong>台词</strong>：
+  - 周奶奶：「机器人老师，谢谢你啊！」
+  - 柚子（鞠躬）：「随时为您服务！下次保养见！」</p>
+<hr />
+<h3>P12 尾声：新的出行日常</h3>
+<p><strong>P12-1</strong>
+- <strong>场景</strong>：几天后，老周家的地下车库
+- <strong>画面</strong>：老周走向车辆，舱灵的呼吸灯亮起
+- <strong>台词</strong>：
+  - 舱灵：「早上好周先生。检测到今天是'送小宝上学 + 送奶奶复查'的路线，已调整座椅和空调。」</p>
+<p><strong>P12-2</strong>
+- <strong>场景</strong>：老周上车，家人陆续入座
+- <strong>画面</strong>：每个人坐定后，车内环境自动调整
+- <strong>台词</strong>：
+  - 老周：「舱灵，出发。」
+  - 舱灵：「路线已规划。预计到达医院时间9:15，小宝学校9:35。时间充裕。」</p>
+<p><strong>P12-3</strong>
+- <strong>场景</strong>：车辆行驶中
+- <strong>画面</strong>：小宝在后排放动画片，奶奶闭目养神
+- <strong>台词</strong>：
+  - 小宝：「奶奶，车又在照顾你了！」
+  - 周奶奶（笑）：「是啊，比我儿子还细心……」
+  - 老周：「妈，我听着呢！」</p>
+<p><strong>P12-4</strong>
+- <strong>场景</strong>：等红灯时，老周看着中控屏
+- <strong>画面</strong>：屏幕显示"家庭出行秩序"的进度条——100%
+- <strong>台词</strong>：
+  - 老周（内心OS）：「一套秩序……真的建立起来了。」</p>
+<p><strong>P12-5 大格</strong>
+- <strong>场景</strong>：车辆继续前行，驶向朝阳
+- <strong>画面</strong>：远景镜头，城市街道上车流如织，老周的车融入其中
+- <strong>台词</strong>：
+  - 舱灵：「周先生，今天有'商务模式'的预约，需要我提前准备吗？」
+  - 老周：「准备吧。看来……我已经离不开这位'搭档'了。」
+- <strong>技术点</strong>：从"学习使用"到"习惯依赖"——智能系统的终极价值</p>
+<hr />
+<h2>章末彩蛋页：个性化交付脚本的秘密</h2>
+<h3>P13 技术彩蛋页</h3>
+<p><strong>P13-1 大格</strong>
+- <strong>场景</strong>：林嘉的电脑屏幕，显示"交付脚本生成系统"
+- <strong>画面</strong>：复杂的界面，但用简化的流程图展示
+- <strong>台词</strong>：
+  - 旁白：「你可能好奇——柚子怎么知道老周需要学什么？」
+  - 旁白：「答案藏在'试驾偏好卡'里。」</p>
+<p><strong>P13-2</strong>
+- <strong>场景</strong>：分格展示数据流
+- <strong>画面</strong>：从试驾记录→偏好分析→脚本生成的流程
+- <strong>台词</strong>：
+  - 旁白：「老周试驾时，舱灵记录了这些——」
+  - 旁白：「• 频繁调整座椅（→重点教'场景模式'）」
+  - 旁白：「• 对安全提示很敏感（→重点教'接管流程'）」
+  - 旁白：「• 提到家里有老人孩子（→重点教'后排监测'）」</p>
+<p><strong>P13-3</strong>
+- <strong>场景</strong>：柚子"解释"自己的工作原理
+- <strong>画面</strong>：柚子做出"揭秘"姿势
+- <strong>台词</strong>：
+  - 柚子：「我不是'千篇一律'的教练，我是'量身定制'的！」
+  - 柚子：「每个家庭，柚子都会生成专属的'4关挑战'！」</p>
+<p><strong>P13-4</strong>
+- <strong>场景</strong>：展示其他用户的交付脚本示例
+- <strong>画面</strong>：三个小分格，展示不同用户类型
+- <strong>台词</strong>：
+  - 旁白：「商务人士 → 重点教'会议模式+隐私保护'」
+  - 旁白：「年轻情侣 → 重点教'氛围灯光+音乐同步'」
+  - 旁白：「科技发烧友 → 重点教'自定义脚本+开发者模式'」</p>
+<p><strong>P13-5 大格</strong>
+- <strong>场景</strong>：林嘉的总结
+- <strong>画面</strong>：林嘉对着镜头（打破第四面墙）
+- <strong>台词</strong>：
+  - 林嘉：「好的交付，不是让用户记住所有功能——」
+  - 林嘉：「是让用户在需要时，知道'它能帮我'。」
+  - 林嘉：「舱驾一体的终极目标：技术隐形，体验显性。」
+- <strong>技术点</strong>：个性化交付脚本 = 数据洞察 + 场景化教学 + 情感化设计</p>
+<hr />
+<h2>本章偏好卡更新</h2>
+<h3>老周家庭用车偏好档案</h3>
+<table>
+<thead>
+<tr>
+<th>偏好维度</th>
+<th>记录内容</th>
+<th>系统响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>驾驶风格</strong></td>
+<td>谨慎型，对安全提示敏感</td>
+<td>接管提醒提前2秒，安全警示增强</td>
+</tr>
+<tr>
+<td><strong>座舱习惯</strong></td>
+<td>不喜欢频繁调整设置</td>
+<td>上车自动执行"最近使用场景"</td>
+</tr>
+<tr>
+<td><strong>家庭结构</strong></td>
+<td>三代同堂（老人+孩子）</td>
+<td>优先推荐亲子/老人模式，后排监测默认开启</td>
+</tr>
+<tr>
+<td><strong>学习特点</strong></td>
+<td>游戏化学习效果好</td>
+<td>保留"闯关"界面，新增功能用同样方式教学</td>
+</tr>
+<tr>
+<td><strong>常见路线</strong></td>
+<td>医院+学校+公司三点一线</td>
+<td>工作日自动规划最优顺序</td>
+</tr>
+<tr>
+<td><strong>特殊需求</strong></td>
+<td>奶奶对"高科技"有顾虑</td>
+<td>界面简化，语音解释增加，减少视觉信息过载</td>
+</tr>
+</tbody>
+</table>
+<h3>系统学习记录</h3>
+<pre><code>【已完成培训】
+✓ 一键场景切换
+✓ 接管流程与权限边界
+✓ 紧急呼叫操作
+✓ 后排监测与隐私设置
+✓ 真实场景接管演练（观景模式事件）
+
+【待学习项目】
+○ 远程控车（APP操作）
+○ 自定义场景脚本
+○ 能耗管理与充电规划
+</code></pre>
+<h3>下次交付预约</h3>
+<ul>
+<li><strong>时间</strong>：首次保养（3个月后）</li>
+<li><strong>内容</strong>：进阶功能教学 + 使用数据分析 + 新功能介绍</li>
+<li><strong>教练</strong>：柚子（已预约）</li>
+</ul>
+<hr />
+<h2>本章技术概念总结</h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>生活化解释</th>
+<th>本章体现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>个性化交付脚本</strong></td>
+<td>"因材施教"的机器人教练</td>
+<td>柚子根据试驾数据定制4关挑战</td>
+</tr>
+<tr>
+<td><strong>场景模式 vs 驾驶模式</strong></td>
+<td>"坐得舒服"和"开得自动"是两回事</td>
+<td>老周的"观景模式误会"</td>
+</tr>
+<tr>
+<td><strong>二次确认设计</strong></td>
+<td>重要操作"多问一句"</td>
+<td>紧急呼叫的防误触机制</td>
+</tr>
+<tr>
+<td><strong>隐私保护设计</strong></td>
+<td>"有用但有边界"</td>
+<td>后排监测的车端处理+随时关闭</td>
+</tr>
+<tr>
+<td><strong>家庭出行秩序</strong></td>
+<td>技术建立的生活方式</td>
+<td>从"学习使用"到"习惯依赖"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>编剧手记</h2>
+<blockquote>
+<p>这一章的核心，是把"交付"这个常被忽视的场景，变成建立用户信任的关键时刻。</p>
+<p>传统4S店的交付 = 签完字、讲完功能、 goodbye。
+我们的交付 = 游戏化学习 + 真实场景演练 + 情感连接建立。</p>
+<p>柚子的"4关挑战"不是炫技，是把"用户未来会遇到的困惑"提前解决。
+老周的"观景模式误会"不是bug，是教学机会——让用户在安全的场景下理解"边界"。</p>
+<p>最后的情感落点"家庭出行秩序"，是把产品价值升华为生活价值。
+用户买的不是功能列表，是"家人更安心"的未来。</p>
+</blockquote>
+<hr />
+<p><strong>【Chapter 5 完】</strong></p>
+<p><strong>下章预告</strong>：Chapter 6《跨车记忆：换车不换情》——当老周考虑给太太买第二辆车时，舱灵如何让"熟悉的体验"延续？</p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="chapter6">
+      <h2>Chapter 6：下一站：城市的移动客厅</h2>
+      <div class="gallery">
+        <div class="strip">
+          <figure class="page">
+            <img src="images/chapter6/scene01_revisit.png" alt="P01 【开篇：一年后的清晨】" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P01 【开篇：一年后的清晨】</span>
+              <span class="cap-sub">一年后岚岚回访，舱灵显示老周家用数据。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter6/scene02_city_services.png" alt="P02 【老周家的早晨】" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P02 【老周家的早晨】</span>
+              <span class="cap-sub">周太太感慨：舱灵自动切安静模式，爸没晕车。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter6/scene03_crisis.png" alt="P03 【城市服务登场】" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P03 【城市服务登场】</span>
+              <span class="cap-sub">舱灵对接城市服务：预约车位、规划路线。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter6/scene04_finale.png" alt="P04 【实战演练：商场之旅】" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P04 【实战演练：商场之旅】</span>
+              <span class="cap-sub">柚子商场接应，带老人走无障碍电梯。</span>
+            </figcaption>
+          </figure>
+          <figure class="page">
+            <img src="images/chapter6/scene05_closing.png" alt="P05 【小危机：接驳区封闭】" loading="lazy" />
+            <figcaption>
+              <span class="cap-main">P05 【小危机：接驳区封闭】</span>
+              <span class="cap-sub">接驳区临时封闭，舱灵与柚子协同应对。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="script">
+        <summary>分镜脚本（可展开）</summary>
+        <div class="md">
+<h1>Chapter 6：下一站：城市的移动客厅</h1>
+<blockquote>
+<p><em>"我们做的不是'更像人'的机器，而是'更像家'的出行。"</em></p>
+</blockquote>
+<hr />
+<h2>角色卡（本章出场）</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>身份</th>
+<th>本章特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>林嘉</strong></td>
+<td>产品经理</td>
+<td>一年后看着数据，内心充满感慨</td>
+</tr>
+<tr>
+<td><strong>阿铠</strong></td>
+<td>算法工程师</td>
+<td>远程支持，口头禅"数据会说话"</td>
+</tr>
+<tr>
+<td><strong>岚岚</strong></td>
+<td>门店销售冠军</td>
+<td>带柚子做用户回访，人情洞察敏锐</td>
+</tr>
+<tr>
+<td><strong>柚子</strong></td>
+<td>人形机器人(Y-01)</td>
+<td>4S店员工，车外导览+协同能力展现</td>
+</tr>
+<tr>
+<td><strong>舱灵</strong></td>
+<td>车载智能体(C-Ling)</td>
+<td>车内中枢，与柚子无缝协同</td>
+</tr>
+<tr>
+<td><strong>老周</strong></td>
+<td>用户（一家三口）</td>
+<td>从怀疑者变成信赖者</td>
+</tr>
+<tr>
+<td><strong>周太太</strong></td>
+<td>老周妻子</td>
+<td>用车主力，感受到真正的便利</td>
+</tr>
+<tr>
+<td><strong>周小宝</strong></td>
+<td>老周儿子（8岁）</td>
+<td>把柚子当成大朋友</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>分镜脚本</h2>
+<hr />
+<h3>P01 【开篇：一年后的清晨】</h3>
+<p><strong>P01-1</strong>
+- <strong>场景</strong>：城市综合体 · 晨光中的4S店门口
+- <strong>画面</strong>：远景。阳光洒在玻璃幕墙上，岚岚和柚子站在店门口，柚子手里抱着一个平板。
+- <strong>台词</strong>：
+  - 岚岚："一年了，该去看看老周一家了。"
+  - 柚子：(电子眼弯成月牙) "周小宝说今天要给我看他的新画作！"
+- <strong>技术点</strong>：机器人长期用户关系维护</p>
+<p><strong>P01-2</strong>
+- <strong>场景</strong>：同上 · 切换到中景
+- <strong>画面</strong>：岚岚低头看平板上的数据，柚子歪头凑过来看。
+- <strong>台词</strong>：
+  - 岚岚："数据显示，老周家的用车习惯很稳定——接孩子、陪老人复诊、周末郊游..."
+  - 柚子："稳定 = 信任！这是最好的用户反馈！"
+- <strong>技术点</strong>：用户行为数据分析</p>
+<p><strong>P01-3</strong>
+- <strong>场景</strong>：岚岚车内（舱驾一体座舱）
+- <strong>画面</strong>：岚岚坐进驾驶位，舱灵的全息界面亮起，柚子从副驾驶"挤"进来（机器人折叠座椅的特殊姿势）。
+- <strong>台词</strong>：
+  - 舱灵："目的地：老周家小区。预计到达时间：9:15。今日天气晴，适合回访。"
+  - 岚岚："出发吧，舱灵。顺便，让我看看这一年来他们的用车报告。"
+- <strong>技术点</strong>：舱灵主动服务，语音交互</p>
+<p><strong>P01-4</strong>
+- <strong>场景</strong>：车内 · 舱灵界面展示
+- <strong>画面</strong>：半透明全息屏上浮现数据图表——用车频率曲线、常用路线热图、模式偏好饼图。
+- <strong>台词</strong>：
+  - 舱灵："过去一年，累计行驶8,200公里。最常用模式：亲子模式（42%）、安静模式（31%）。"
+  - 岚岚：(微笑) "看来这辆车真的成了他们家的一部分。"
+- <strong>技术点</strong>：驾驶-座舱联动数据可视化</p>
+<hr />
+<h3>P02 【老周家的早晨】</h3>
+<p><strong>P02-1</strong>
+- <strong>场景</strong>：老周家小区楼下
+- <strong>画面</strong>：岚岚的车缓缓驶入，柚子已经提前下车，正在跟周小宝挥手。
+- <strong>台词</strong>：
+  - 周小宝：(飞奔过来) "柚子哥哥！我画了你在4S店的样子！"
+  - 柚子：(蹲下，与小孩平视) "哇！把我画得好帅！这个发光的眼镜是...？"
+- <strong>技术点</strong>：机器人情感交互设计</p>
+<p><strong>P02-2</strong>
+- <strong>场景</strong>：小区花园 · 长椅
+- <strong>画面</strong>：岚岚、老周、周太太坐在一起，柚子陪周小宝在旁边玩。
+- <strong>台词</strong>：
+  - 老周：(感慨) "一年了，说实话，刚开始我真不信这些'智能'玩意儿。"
+  - 周太太：(笑) "现在呢？上周去医院，舱灵自动切了'安静陪护模式'，爸一路上都没晕车。"
+- <strong>技术点</strong>：场景感知自动切换模式</p>
+<p><strong>P02-3</strong>
+- <strong>场景</strong>：回忆画面（淡入效果）
+- <strong>画面</strong>：车内场景——老人坐在后排，舱灵将车内灯光调暖、空调调至舒适温度、音乐换成轻音乐。
+- <strong>台词</strong>：
+  - 舱灵：(画外音) "检测到目的地为医院，已切换'安静陪护模式'。预计行驶时间25分钟，建议平稳驾驶。"
+  - 老周：(画外音) "爸，您眯一会儿，到了我叫您。"
+- <strong>技术点</strong>：驾驶意图与座舱需求统一</p>
+<p><strong>P02-4</strong>
+- <strong>场景</strong>：回到现实 · 小区花园
+- <strong>画面</strong>：老周表情柔和下来，周太太握住他的手。
+- <strong>台词</strong>：
+  - 老周："以前去医院，路上总是吵吵闹闹，老人不舒服，我们也心烦。现在...车好像知道我们要什么。"
+  - 岚岚："这就是舱驾一体的意思——不是车更聪明，是它更懂'你们'。"
+- <strong>技术点</strong>：统一意图中枢概念</p>
+<hr />
+<h3>P03 【城市服务登场】</h3>
+<p><strong>P03-1</strong>
+- <strong>场景</strong>：车内 · 岚岚演示新功能
+- <strong>画面</strong>：舱灵界面显示"城市服务互联"模块，图标包括医院、商场、学校、公园等。
+- <strong>台词</strong>：
+  - 岚岚："其实这一年，我们还做了件大事——让车和城市服务打通。"
+  - 舱灵："演示模式启动。假设您要去市中心商场。"
+- <strong>技术点</strong>：车-城互联生态</p>
+<p><strong>P03-2</strong>
+- <strong>场景</strong>：舱灵界面特写
+- <strong>画面</strong>：路线规划图上，商场停车位实时状态闪烁，最优路线高亮显示。
+- <strong>台词</strong>：
+  - 舱灵："已查询商场停车场实时空位，预约B2层A区车位。预计到达时剩余车位：12个。"
+  - 周太太："哇，不用再绕圈找车位了？"
+- <strong>技术点</strong>：城市基础设施数据对接</p>
+<p><strong>P03-3</strong>
+- <strong>场景</strong>：分屏画面——车内+车外
+- <strong>画面</strong>：左侧：车内舱灵显示步行导航；右侧：柚子站在商场门口，手持引导牌。
+- <strong>台词</strong>：
+  - 岚岚："不止如此。下车后，柚子可以接续导览——比如带老人走无障碍路线。"
+  - 柚子：(画面右侧立正) "无障碍电梯、休息座椅、医疗点位置，我都知道！"
+- <strong>技术点</strong>：车内车外服务无缝衔接</p>
+<p><strong>P03-4</strong>
+- <strong>场景</strong>：老周家三人表情特写
+- <strong>画面</strong>：老周惊讶，周太太欣喜，周小宝兴奋。
+- <strong>台词</strong>：
+  - 周小宝："那柚子可以陪我去游乐园吗！"
+  - 柚子：(画面外) "只要爸爸妈妈同意，我随时待命！"
+  - 老周：(喃喃) "这...这就是'城市服务可被移动携带'？"
+- <strong>技术点</strong>：主题点题</p>
+<hr />
+<h3>P04 【实战演练：商场之旅】</h3>
+<p><strong>P04-1</strong>
+- <strong>场景</strong>：车内 · 驶向商场
+- <strong>画面</strong>：老周一家坐在车里，舱灵界面显示路线，窗外是城市街景。
+- <strong>台词</strong>：
+  - 舱灵："即将进入商场区域，已自动预约停车位。检测到周太太偏好靠电梯位置，已优先选择。"
+  - 周太太：(惊喜) "你连我喜欢靠电梯都知道？"
+- <strong>技术点</strong>：个人偏好学习与记忆</p>
+<p><strong>P04-2</strong>
+- <strong>场景</strong>：商场停车场
+- <strong>画面</strong>：车辆自动驶向预约车位，车位指示灯由红变绿。
+- <strong>台词</strong>：
+  - 舱灵："车位确认。请下车，柚子已在电梯口等候。"
+  - 老周：(下车环顾) "真的一路畅通..."
+- <strong>技术点</strong>：车-场协同</p>
+<p><strong>P04-3</strong>
+- <strong>场景</strong>：商场电梯口
+- <strong>画面</strong>：柚子挥手迎接，旁边是无障碍电梯，显示屏显示"已预约 老周一行"。
+- <strong>台词</strong>：
+  - 柚子："欢迎！电梯已预约专属模式，会停每一层。周爷爷，这边请~"
+  - 周爷爷：(拄着拐杖，笑) "这铁娃娃真贴心。"
+- <strong>技术点</strong>：机器人城市服务协同</p>
+<p><strong>P04-4</strong>
+- <strong>场景</strong>：商场内 · 分格画面
+- <strong>画面</strong>：三格并置——老人在休息区、周太太在试衣间、周小宝在玩具区，柚子在"分身"服务。
+- <strong>台词</strong>：
+  - 柚子：(画面A) "周爷爷，休息区有免费茶水。"
+  - 柚子：(画面B) "周太太，试衣间在这边，我帮您看包。"
+  - 柚子：(画面C) "小宝，这个玩具可以试玩3分钟哦~"
+- <strong>技术点</strong>：机器人多任务调度（夸张表现）</p>
+<hr />
+<h3>P05 【小危机：接驳区封闭】</h3>
+<p><strong>P05-1</strong>
+- <strong>场景</strong>：商场外 · 城市接驳区
+- <strong>画面</strong>：原本开放的接驳区拉起警戒线，人群聚集，指示牌写着"临时封闭"。
+- <strong>台词</strong>：
+  - 广播："各位市民，因道路施工，本接驳区临时封闭，请绕行至B区..."
+  - 老周：(皱眉) "糟了，本来约好在这里接爸妈的。"
+- <strong>技术点</strong>：突发状况引入冲突</p>
+<p><strong>P05-2</strong>
+- <strong>场景</strong>：车内 · 老周焦急
+- <strong>画面</strong>：老周拿着手机，周太太也一脸担忧。
+- <strong>台词</strong>：
+  - 老周："爸妈还在商场门口等着，这边又封了，怎么办..."
+  - 周太太："要不我们走过去？但爸的腿..."
+- <strong>技术点</strong>：冲突升级</p>
+<p><strong>P05-3</strong>
+- <strong>场景</strong>：舱灵界面亮起
+- <strong>画面</strong>：舱灵的全息界面主动弹出，显示实时地图和解决方案。
+- <strong>台词</strong>：
+  - 舱灵："检测到接驳区封闭。已重新规划路线，并通知柚子调整接应位置。"
+  - 老周：(愣住) "你...你自动处理了？"
+- <strong>技术点</strong>：主动问题解决</p>
+<p><strong>P05-4</strong>
+- <strong>场景</strong>：车外 · 柚子行动
+- <strong>画面</strong>：柚子在人群中穿梭，电子屏显示"引导中 请跟随"，同时用手势引导老人。
+- <strong>台词</strong>：
+  - 柚子：(对老人) "周爷爷，跟我来！舱灵重新规划了路线，我们走地下通道！"
+  - 周爷爷："好好，这娃娃带路我放心。"
+- <strong>技术点</strong>：车内车外协同应对突发状况</p>
+<hr />
+<h3>P06 【协同救援】</h3>
+<p><strong>P06-1</strong>
+- <strong>场景</strong>：分屏画面——车内+车外联动
+- <strong>画面</strong>：左侧：舱灵显示地下通道实时人流；右侧：柚子带着老人穿行。
+- <strong>台词</strong>：
+  - 舱灵："地下通道B口当前人流密度：中等。建议2分钟后通过。"
+  - 柚子：(画面右侧) "收到！周爷爷，我们先在这歇30秒，等人少点再走。"
+- <strong>技术点</strong>：实时数据共享与协同决策</p>
+<p><strong>P06-2</strong>
+- <strong>场景</strong>：地下通道
+- <strong>画面</strong>：柚子用身体为老人挡住人流，电子屏显示"请让行 老人通过"。
+- <strong>台词</strong>：
+  - 路人A："这机器人还会护着老人啊？"
+  - 路人B："现在科技真厉害..."
+  - 柚子：(礼貌) "谢谢让行！周爷爷，慢点，不着急~"
+- <strong>技术点</strong>：机器人社会交互能力</p>
+<p><strong>P06-3</strong>
+- <strong>场景</strong>：接驳点 · 车辆到达
+- <strong>画面</strong>：车停在临时接驳点，舱灵打开车门，柚子正好带老人到达。
+- <strong>台词</strong>：
+  - 舱灵："车门已开，空调已调至舒适温度。"
+  - 柚子："完美配合！周爷爷，请上车~"
+- <strong>技术点</strong>：无缝衔接的服务体验</p>
+<p><strong>P06-4</strong>
+- <strong>场景</strong>：车内 · 老人坐定
+- <strong>画面</strong>：老人喘着气，但面带微笑，拍拍柚子的手（机械臂）。
+- <strong>台词</strong>：
+  - 周爷爷："谢谢你啊，铁娃娃。要不是你，我这老腿真不知道怎么办。"
+  - 柚子：(电子眼闪烁温暖光芒) "这是我应该做的！舱灵和我是一家人，一起保护您！"
+- <strong>技术点</strong>：温情时刻，机器人情感表达</p>
+<hr />
+<h3>P07 【归途感悟】</h3>
+<p><strong>P07-1</strong>
+- <strong>场景</strong>：车内 · 返程路上
+- <strong>画面</strong>：夕阳洒进车窗，一家人安静地坐着，舱灵播放着轻音乐。
+- <strong>台词</strong>：
+  - 周太太：(轻声) "今天要是没有舱灵和柚子，真不知道会乱成什么样。"
+  - 老周：(沉默片刻) "我以前觉得自动驾驶是偷懒..."
+- <strong>技术点</strong>：氛围营造</p>
+<p><strong>P07-2</strong>
+- <strong>场景</strong>：老周特写 · 眼神柔和
+- <strong>画面</strong>：老周看着窗外的城市夜景，嘴角微微上扬。
+- <strong>台词</strong>：
+  - 老周："现在觉得，是把精力还给家人。"
+  - (内心独白气泡) 以前开车，满脑子都是路况、导航、找车位...现在可以陪爸妈说说话，看孩子笑一笑。
+- <strong>技术点</strong>：终极反转台词</p>
+<p><strong>P07-3</strong>
+- <strong>场景</strong>：周太太握住老周的手
+- <strong>画面</strong>：两人相视一笑，周小宝在后座已经睡着。
+- <strong>台词</strong>：
+  - 周太太："你变了。"
+  - 老周："是这车让我变了。不，是这套'东西'——舱灵、柚子，还有背后那些人。"
+- <strong>技术点</strong>：角色成长展现</p>
+<p><strong>P07-4</strong>
+- <strong>场景</strong>：舱灵界面 · 悄然显示
+- <strong>画面</strong>：舱灵的"表情"（如果有的话）变得柔和，或者界面显示一个微笑符号。
+- <strong>台词</strong>：
+  - 舱灵：(轻声) "目的地即将到达。今日行程总结：共节省您47分钟的'操心时间'。"
+  - 老周：(笑) "这47分钟，我用来陪家人了。"
+- <strong>技术点</strong>：价值量化，情感升华</p>
+<hr />
+<h3>P08 【4S店 · 数据背后】</h3>
+<p><strong>P08-1</strong>
+- <strong>场景</strong>：4S店后台 · 监控大屏
+- <strong>画面</strong>：林嘉站在巨大的数据面板前，阿铠远程视频连线，屏幕上显示各种用户数据图表。
+- <strong>台词</strong>：
+  - 阿铠：(视频里) "老周家的数据出来了——一年用车满意度98.7%，推荐意愿NPS 72。"
+  - 林嘉：(点头) "数据会说话。"
+- <strong>技术点</strong>：数据验证用户价值</p>
+<p><strong>P08-2</strong>
+- <strong>场景</strong>：林嘉特写 · 看着屏幕
+- <strong>画面</strong>：林嘉的表情从专业变成感慨，手指轻轻划过屏幕上的用户照片。
+- <strong>台词</strong>：
+  - 林嘉："我记得一年前，老周第一次来试驾，满脸写着'不信'。"
+  - 阿铠：(视频) "现在呢？"
+  - 林嘉："现在他说，我们把精力还给了家人。"
+- <strong>技术点</strong>：产品经理的情感共鸣</p>
+<p><strong>P08-3</strong>
+- <strong>场景</strong>：数据面板 · 放大显示
+- <strong>画面</strong>：屏幕上显示一行大字——"累计为用户节省'操心时间'：1,247,000小时"
+- <strong>台词</strong>：
+  - 林嘉：(轻声) "一百多万小时...这些时间，用户用来做了什么？"
+  - 阿铠：(视频，难得感性) "陪孩子做作业、陪老人散步、和爱人聊天...数据不会说谎。"
+- <strong>技术点</strong>：规模化价值体现</p>
+<p><strong>P08-4</strong>
+- <strong>场景</strong>：林嘉转身 · 望向窗外
+- <strong>画面</strong>：窗外是城市的夜景，车水马龙，每一辆车都可能是一个家庭的故事。
+- <strong>台词</strong>：
+  - 林嘉：(轻声，像是自言自语) "我们做的不是'更像人'的机器..."
+- <strong>技术点</strong>：金句铺垫</p>
+<hr />
+<h3>P09 【终极台词 · 跨页定格】</h3>
+<p><strong>P09-1</strong> (大图占满上半页)
+- <strong>场景</strong>：分屏画面——车内+车外
+- <strong>画面</strong>：
+  - 上半：车内，老周一家人有说有笑，舱灵的界面柔和地亮着
+  - 下半：车外，柚子站在路灯下，向驶离的车挥手
+- <strong>台词</strong>：
+  - 林嘉：(画外音，延续上一页) "...而是'更像家'的出行。"
+- <strong>技术点</strong>：核心主题升华</p>
+<p><strong>P09-2</strong> (下半页三格)
+- <strong>场景</strong>：三个小画面
+- <strong>画面</strong>：
+  - 格1：老周握着方向盘，但眼神通过后视镜看向后座的家人
+  - 格2：周太太在给周小宝整理衣服，笑容温柔
+  - 格3：舱灵界面显示一行字——"已到达目的地。今天也是美好的一天。"
+- <strong>台词</strong>：
+  - (无对白，只有画面传递温情)
+- <strong>技术点</strong>：无声胜有声</p>
+<p><strong>P09-3</strong> (整页底部横幅)
+- <strong>场景</strong>：远景 · 城市夜景
+- <strong>画面</strong>：车辆行驶在回家的路上，城市灯火阑珊，柚子的小小身影站在4S店门口，继续等待下一位用户。
+- <strong>台词</strong>：
+  - 柚子：(画外音，电子合成音但温暖) "下一站，会是谁呢？"
+- <strong>技术点</strong>：开放式结尾，留白</p>
+<hr />
+<h3>P10 【章末彩蛋页：车-店-城协同生态】</h3>
+<p><strong>P10-1</strong>
+- <strong>场景</strong>：漫画式信息图
+- <strong>画面</strong>：一个可爱的示意图——车、店、城三个圆圈互相连接，中间是"舱驾一体+机器人"的图标。
+- <strong>台词</strong>：
+  - 标题："从单车智能到'车-店-城'协同，需要哪些接口与规则？"
+  - 小字："别紧张，我们用漫画解释！"
+- <strong>技术点</strong>：彩蛋页开场</p>
+<p><strong>P10-2</strong>
+- <strong>场景</strong>：三个小漫画格
+- <strong>画面</strong>：
+  - 格1：车与店——柚子挥手："我是4S店的'延伸手臂'！"
+  - 格2：车与城——舱灵说话："城市数据，我来对接！"
+  - 格3：店与城——岚岚微笑："我们销售的不只是车，是服务！"
+- <strong>台词</strong>：
+  - 旁白："三个接口，打通三个世界。"
+- <strong>技术点</strong>：生态关系简化</p>
+<p><strong>P10-3</strong>
+- <strong>场景</strong>：技术要点漫画化
+- <strong>画面</strong>：用拟人化的方式画出"数据接口""安全协议""服务标准"三个小角色。
+- <strong>台词</strong>：
+  - 数据接口：(快递小哥形象) "我负责传话！车说什么，城听得懂！"
+  - 安全协议：(保安形象) "我负责把关！谁可信，谁不可信，我说了算！"
+  - 服务标准：(裁判形象) "我负责公平！哪家店、哪辆车，服务都一样好！"
+- <strong>技术点</strong>：技术概念生活化</p>
+<p><strong>P10-4</strong>
+- <strong>场景</strong>：总结格
+- <strong>画面</strong>：林嘉、阿铠、岚岚、柚子、舱灵围坐在一起，像是一家人。
+- <strong>台词</strong>：
+  - 林嘉："技术再复杂，也是为了让人更简单。"
+  - 阿铠："数据会说话，但我们要听懂数据背后的人。"
+  - 岚岚："销售的不是功能，是安心。"
+  - 柚子&amp;舱灵：(齐声) "我们是一家人！"
+- <strong>技术点</strong>：团队价值观总结</p>
+<hr />
+<h2>全书回顾：六章偏好卡对比</h2>
+<h3>角色成长轨迹</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主题</th>
+<th>林嘉</th>
+<th>阿铠</th>
+<th>岚岚</th>
+<th>柚子</th>
+<th>舱灵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chapter 1</strong><br>初次见面</td>
+<td>舱驾一体是什么</td>
+<td>紧张的产品经理<br>"一定要成功"</td>
+<td>数据控<br>"算法决定一切"</td>
+<td>销售新人<br>"我能卖出去吗"</td>
+<td>刚出厂<br>动作僵硬<br>只会背参数</td>
+<td>基础版<br>只会执行指令</td>
+</tr>
+<tr>
+<td><strong>Chapter 2</strong><br>第一次试驾</td>
+<td>多模态交互</td>
+<td>开始理解用户<br>"体验比参数重要"</td>
+<td>发现边界<br>"数据也有盲区"</td>
+<td>找到感觉<br>"讲人话真有用"</td>
+<td>学会观察<br>能读表情了</td>
+<td>学习情绪<br>开始"察言观色"</td>
+</tr>
+<tr>
+<td><strong>Chapter 3</strong><br>家庭日挑战</td>
+<td>场景化智能</td>
+<td>接受不完美<br>"迭代比完美重要"</td>
+<td>相信直觉<br>"有时候要信人"</td>
+<td>成为桥梁<br>"技术是为人服务的"</td>
+<td>学会共情<br>会哄小孩了</td>
+<td>理解上下文<br>"原来场景这么重要"</td>
+</tr>
+<tr>
+<td><strong>Chapter 4</strong><br>危机时刻</td>
+<td>安全与信任</td>
+<td>坚定信念<br>"安全是底线"</td>
+<td>敬畏生命<br>"算法要对生命负责"</td>
+<td>建立信任<br>"诚实是最好的策略"</td>
+<td>学会保护<br>"优先护人"</td>
+<td>学会判断<br>"关键时刻不犹豫"</td>
+</tr>
+<tr>
+<td><strong>Chapter 5</strong><br>进化之路</td>
+<td>持续学习</td>
+<td>拥抱变化<br>"产品要跟人一起成长"</td>
+<td>开放心态<br>"用户是最好的老师"</td>
+<td>持续精进<br>"每次服务都是学习"</td>
+<td>不断进化<br>"每天都在变聪明"</td>
+<td>持续迭代<br>"越用越懂你"</td>
+</tr>
+<tr>
+<td><strong>Chapter 6</strong><br>移动客厅</td>
+<td>生态协同</td>
+<td>找到初心<br>"更像家的出行"</td>
+<td>理解价值<br>"数据背后是人"</td>
+<td>成为专家<br>"卖的是安心"</td>
+<td>融入生态<br>"车-店-城一体"</td>
+<td>成为中枢<br>"连接一切，服务人"</td>
+</tr>
+</tbody>
+</table>
+<h3>六章主题回顾</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│   Chapter 1        Chapter 2        Chapter 3               │
+│   【认识】    →    【体验】    →    【融入】               │
+│   舱驾一体是什么   多模态交互       场景化智能              │
+│                                                             │
+│   Chapter 4        Chapter 5        Chapter 6               │
+│   【信任】    →    【成长】    →    【生态】               │
+│   安全与信任       持续学习         城市移动客厅            │
+│                                                             │
+│                    ┌─────────┐                              │
+│                    │  核心   │                              │
+│                    │ 不是让  │                              │
+│                    │ 机器像人│                              │
+│                    │ 而是让  │                              │
+│                    │ 出行像家│                              │
+│                    └─────────┘                              │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>最终寄语</h3>
+<blockquote>
+<p><strong>"技术终将隐入背景，</strong><br />
+<strong>而爱与陪伴，</strong><br />
+<strong>永远是主角。"</strong></p>
+</blockquote>
+<hr />
+<h2>附录：本章技术概念速查</h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>漫画解释</th>
+<th>生活化比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>舱驾一体</td>
+<td>驾驶和座舱由一个"大脑"统一指挥</td>
+<td>像是一个管家同时管开车和照顾乘客</td>
+</tr>
+<tr>
+<td>统一意图中枢</td>
+<td>把各种需求合并理解</td>
+<td>像是你说"我饿了"，它知道你要找餐厅、开导航、调温度</td>
+</tr>
+<tr>
+<td>多模态交互</td>
+<td>语音、手势、表情都能沟通</td>
+<td>像和人聊天，可以说话、比划、使眼色</td>
+</tr>
+<tr>
+<td>驾驶-座舱联动</td>
+<td>车怎么开和车里什么样是配合的</td>
+<td>像司机和乘务员配合，让旅程舒服</td>
+</tr>
+<tr>
+<td>车-店-城协同</td>
+<td>车、4S店、城市服务连成一体</td>
+<td>像是一个大家庭，互相帮忙</td>
+</tr>
+<tr>
+<td>城市服务移动携带</td>
+<td>走哪儿都有熟悉的服务跟着</td>
+<td>像带着一个会移动的家</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>《舱驾一体 × 人形伙伴》第六章完</em></p>
+<p><em>下一站，我们继续同行。</em></p>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="gallery-characters">
+      <h2>characters 图片</h2>
+      <div class="gallery">
+        <div class="grid">
+          <figure class="thumb">
+            <img src="images/characters/akai_design.png" alt="akai design" loading="lazy" />
+            <figcaption>akai design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/cangling_design.png" alt="cangling design" loading="lazy" />
+            <figcaption>cangling design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/lanlan_design.png" alt="lanlan design" loading="lazy" />
+            <figcaption>lanlan design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/laozhou_design.png" alt="laozhou design" loading="lazy" />
+            <figcaption>laozhou design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/linjia_design.png" alt="linjia design" loading="lazy" />
+            <figcaption>linjia design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/xiaobao_design.png" alt="xiaobao design" loading="lazy" />
+            <figcaption>xiaobao design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/xujie_design.png" alt="xujie design" loading="lazy" />
+            <figcaption>xujie design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/yuzu_design.png" alt="yuzu design" loading="lazy" />
+            <figcaption>yuzu design</figcaption>
+          </figure>
+          <figure class="thumb">
+            <img src="images/characters/zhoumama_design.png" alt="zhoumama design" loading="lazy" />
+            <figcaption>zhoumama design</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>阅读模式：图片优先，脚本可展开</footer>
+</body>
+</html>
